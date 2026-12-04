@@ -18,7 +18,7 @@ const names:Record<string,string>={projects:'Projects',experiments:'Experiments'
 const experimentIds=['experiments','ai','field-guide','network','tidepool','pathfinder'];
 export async function start(audio:IslandAudio,loading:(n:number,s:string)=>void) {
   const stage=node('game'),canvas=node<HTMLCanvasElement>('world'),dialog=node<HTMLDialogElement>('panel'),body=node('panel-body'),mini=node<HTMLCanvasElement>('minimap'),interact=node<HTMLButtonElement>('interact'),miniButton=mini.parentElement!,notice=node('notice');
-  let game:Game|undefined, tele:Telemetry={...initialTelemetry},active='',disposePanel:(()=>void)|undefined,noticeTimer=0,zoom=1;
+  let tele:Telemetry={...initialTelemetry},active='',disposePanel:(()=>void)|undefined,noticeTimer=0,zoom=1;
   const keyboardHelp=node('drive-keys'),hudSpeed=node('speed'),hudUnits=node('units'),hudBoost=node<HTMLProgressElement>('boost'),hudPercent=node('boost-pct'),district=node('district'),raceLive=node('race-live');
   const diag=new URLSearchParams(location.search).has('diagnostics');
   const diagnostic=el('output','diagnostics');if(diag)stage.append(diagnostic);
@@ -122,7 +122,7 @@ export async function start(audio:IslandAudio,loading:(n:number,s:string)=>void)
     }
   }
   const hooks={action,change:update,notice:speak,finish:()=>{update(game!.getTelemetry());open('race');},lost:()=>{open('menu');body.prepend(el('p','panel-help','Graphics paused. Reload to restart the renderer or open the text portfolio.'));}};
-  game=await createGame(canvas,hooks,audio,loading);update(game.getTelemetry());
+  const game:Game=await createGame(canvas,hooks,audio,loading);update(game.getTelemetry());
   stage.querySelectorAll<HTMLButtonElement>('[data-panel]').forEach(b=>b.onclick=()=>open(b.dataset.panel!));
   interact.onclick=()=>action('interact');
   node('close-panel').onclick=close;
