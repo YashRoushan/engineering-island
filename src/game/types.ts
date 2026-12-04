@@ -1,0 +1,4 @@
+import type {DistrictId} from '../data/world';import type {Action} from './Input';
+export interface Telemetry{x:number;z:number;yaw:number;speed:number;boost:number;district:DistrictId;zone?:string;method:string;race:string;time:number;next:number;countdown:number;fps:number;draws:number;grounded:boolean}
+export type GameEvents={action:(a:Action)=>void;change:(s:Telemetry)=>void;notice:(message:string)=>void;finish:()=>void;lost:()=>void};
+export const initialTelemetry:Telemetry={x:0,z:13,yaw:-1.46,speed:0,boost:1,district:'plaza',zone:'plaza',method:'keyboard',race:'idle',time:0,next:1,countdown:3,fps:0,draws:0,grounded:false};

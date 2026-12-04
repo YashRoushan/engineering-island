@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Engineering Island lighthouse</title>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="16" fill="#23434a"/>
+  <path d="M11 33h8m28 0h6M15 21l6 3m27-3-5 3" fill="none" stroke="#e5b773" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M24 48h16l-3.2-21h-9.6z" fill="#f8ead0"/>
+  <path d="M26.4 34h11.3l1 6.5h-13.3z" fill="#ce7151"/>
+  <path d="M24.2 25.5h15.6v3.2H24.2zM27 16.9h10v8.4H27z" fill="#ebc987"/>
+  <path d="M26 17.2h12L32 12z" fill="#f8ead0"/>
+  <path d="M29.4 17.8v6.9m5.2-6.9v6.9" fill="none" stroke="#23434a" stroke-width="1.5"/>
+  <path d="M20 47.5h24l4.2 3.5H15.8z" fill="#e9cc98"/>
+  <path d="M11.5 54.2c3.2 0 4-1.3 7.1-1.3s4 1.3 7.2 1.3 4.1-1.3 7.3-1.3 4.1 1.3 7.3 1.3 4.1-1.3 7.2-1.3c1.9 0 3.4.6 4.9 1.1" fill="none" stroke="#8db6a5" stroke-width="2.1" stroke-linecap="round"/>
+</svg>
