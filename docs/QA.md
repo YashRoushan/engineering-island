@@ -1,0 +1,44 @@
+# Engineering Island verification
+
+## Production build
+
+The static production build, TypeScript checks, ESLint, 20 Vitest cases and seven Playwright scenarios passed. The browser scenarios ran against the built site at `/engineering-island/`. The conventional portfolio was also opened in a fresh context with JavaScript disabled.
+
+| Area | Verified behaviour |
+| --- | --- |
+| Vehicle | Four-wheel suspension settles. Acceleration, steering, reverse, braking, boost, drift, solid collisions and recovery are covered by the Rapier tests. Browser tests drove the production rover with keyboard, touch and simulated standard gamepad input. |
+| Navigation | All eight fast-travel spawns landed on navigable ground. Each destination opened an exhibit, and all eight discoveries appeared in the field log. Project galleries, previous/next navigation, map controls and modal dismissal worked. |
+| Racing | Countdown, gate order, direction, off-course cancellation, a continuous lap around the track and lap formatting passed. The browser started and cancelled a race through the normal controls. |
+| Experiments and persistence | Integer-grid route finding, cellular evolution, link-state propagation and offline responses passed unit tests. A browser test restored a failed link, reloaded the page and checked the resulting achievement and saved speed units. |
+| Resilience | The game handles unavailable WebGL. The text portfolio loaded its project cards, screenshots, experience and contact links with JavaScript disabled. No 3D engine bundles were requested on the landing page before entering the game. |
+| Layout | Browser checks covered 1920 × 1080, 1440 × 900, 1280 × 720, 768 × 1024, 390 × 844 and 844 × 390. The touch test held the accelerator, measured a change in world position and travelled using the map. |
+
+The three linked project demos, their three public repositories, the public résumé and project case-study pages returned HTTP 200. LinkedIn returned 999 to the automated request. Its URL matches the one published in Yash’s portfolio.
+
+## Measured rendering performance
+
+Chromium 143 used ANGLE’s **SwiftShader software renderer**. The benchmark sampled 60 animation frames at Welcome Plaza after a three-second warm-up. The scene used each device profile’s default graphics and adaptive resolution.
+
+| Viewport | Mean FPS | Median frame | 95th-percentile frame | Draw calls at sample end |
+| --- | ---: | ---: | ---: | ---: |
+| Desktop, 1440 × 900 | 5.2 | 183.3 ms | 433.3 ms | 45 |
+| Touch, 390 × 844 | 16.0 | 50.0 ms | 131.1 ms | 33 |
+
+These software-rendered measurements fell below the 60 FPS desktop and 30 FPS mobile targets. Hardware-accelerated desktop systems, physical phones and physical gamepads still need device testing. The production build estimates roughly 8 KB gzip for the entry script, 147 KB for Three.js and 830 KB for Rapier. The game and physics load after the visitor enters the island. [Raw measurements](performance.json)
+
+To reproduce the sample, run `npm ci`, `npm run build`, `npx playwright install chromium`, then `node scripts/benchmark.mjs docs/performance.json`. The script intentionally selects a software renderer. To capture screenshots while running the browser suite, set `ISLAND_SCREENSHOTS` to an output directory.
+
+## Screenshots
+
+| Desktop | Touch |
+| --- | --- |
+| [Island overview](screenshots/overview.webp) | [Mobile opening screen](screenshots/mobile-overview.webp) |
+| [Driving from Welcome Plaza](screenshots/driving.webp) | [Driving with touch controls](screenshots/mobile-driving.webp) |
+| [Island map](screenshots/map.webp) | |
+| [Stock Portfolio Tracker exhibit](screenshots/project.webp) | |
+| [Interactive harbour network](screenshots/experiment.webp) | |
+| [Contact Harbour after dark](screenshots/harbour-night.webp) | |
+| [Conventional HTML portfolio](screenshots/text-portfolio.webp) | |
+
+![The rover overlooking Contact Harbour on a rainy night](screenshots/harbour-night.webp)
+
