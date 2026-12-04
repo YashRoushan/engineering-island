@@ -1,3 +1,0 @@
-import { defineConfig } from 'vitest/config';
-import react from '@vitejs/plugin-react';
-export default defineConfig({base:'/engineering-island/',plugins:[react()],build:{rollupOptions:{input:{main:'index.html',portfolio:'portfolio.html'},output:{manualChunks(id){if(id.includes('/three/'))return 'three';if(id.includes('rapier3d-compat'))return 'physics';}}},chunkSizeWarningLimit:2600},test:{include:['**/*.{test,spec}.ts'],exclude:['**/node_modules/**','tests/e2e/**','**/dist/**']}});

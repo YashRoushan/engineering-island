@@ -9,21 +9,22 @@
       content="Drive through Engineering Island, Yash Roushan’s interactive software engineering portfolio, or browse the projects in a conventional portfolio."
     />
     <title>Engineering Island — Yash Roushan</title>
-    <link rel="icon" href="%BASE_URL%icons/beacon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="icon" href="/engineering-island/icons/beacon.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="/engineering-island/assets/main-y9UnzGWq.js"></script>
+    <link rel="stylesheet" crossorigin href="/engineering-island/assets/main-B3V04HsK.css">
   </head>
   <body>
-    <a class="skip" href="%BASE_URL%portfolio.html">Skip to the text portfolio</a>
+    <a class="skip" href="/engineering-island/portfolio.html">Skip to the text portfolio</a>
     <main id="landing" class="landing">
       <header class="mast">
         <div class="identity">
-          <img src="%BASE_URL%icons/beacon.svg" width="43" height="43" alt="" />
+          <img src="/engineering-island/icons/beacon.svg" width="43" height="43" alt="" />
           <div><strong>Yash Roushan</strong><span>Software Engineer</span></div>
         </div>
         <nav aria-label="Portfolio navigation">
-          <a href="%BASE_URL%portfolio.html#projects">Projects</a
-          ><a href="%BASE_URL%portfolio.html#experience">Experience</a
-          ><a class="nav-contact" href="%BASE_URL%portfolio.html#contact"
+          <a href="/engineering-island/portfolio.html#projects">Projects</a
+          ><a href="/engineering-island/portfolio.html#experience">Experience</a
+          ><a class="nav-contact" href="/engineering-island/portfolio.html#contact"
             >Get in touch <span aria-hidden="true">↗︎</span></a
           >
         </nav>
@@ -43,7 +44,7 @@
                 <path d="m5 10 7 3 7-3m-7 3v7" />
               </svg>
               Explore island <span aria-hidden="true">→</span></button
-            ><a class="desk-link" href="%BASE_URL%portfolio.html"
+            ><a class="desk-link" href="/engineering-island/portfolio.html"
               >Browse portfolio <span aria-hidden="true">↗︎</span></a
             >
           </div>
@@ -65,7 +66,7 @@
           <noscript
             ><p>
               JavaScript is required for driving.
-              <a href="%BASE_URL%portfolio.html">Open the complete text portfolio.</a>
+              <a href="/engineering-island/portfolio.html">Open the complete text portfolio.</a>
             </p></noscript
           >
         </section>
@@ -73,7 +74,7 @@
           <div class="plate-grid" aria-hidden="true"></div>
           <img
             class="island-cover"
-            src="%BASE_URL%images/island-cover.webp"
+            src="/engineering-island/images/island-cover.webp"
             fetchpriority="high"
             width="1550"
             height="1030"
@@ -104,7 +105,7 @@
       ></canvas>
       <div class="hud-top">
         <div class="hud-location">
-          <img width="35" height="35" src="%BASE_URL%icons/beacon.svg" alt="" />
+          <img width="35" height="35" src="/engineering-island/icons/beacon.svg" alt="" />
           <div><small>Engineering Island</small><strong id="district">Welcome Plaza</strong></div>
         </div>
         <div class="hud-tools">
@@ -155,11 +156,10 @@
     </main>
     <dialog id="panel" aria-label="Island field guide">
       <div class="panel-bar">
-        <span><img src="%BASE_URL%icons/beacon.svg" alt="" width="24" height="24" /> Island field guide</span
+        <span><img src="/engineering-island/icons/beacon.svg" alt="" width="24" height="24" /> Island field guide</span
         ><button id="close-panel" aria-label="Close panel">×</button>
       </div>
       <div id="panel-body"></div>
     </dialog>
-    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
