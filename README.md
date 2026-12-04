@@ -86,7 +86,7 @@ npm run test:e2e
 
 Browser tests run against the built site at its repository subpath. Set `ISLAND_TEST_URL` to test a deployed base URL or `ISLAND_CHROME` to use an existing Chromium executable. Performance measurements and browser captures are in the [test report](docs/QA.md).
 
-In repository **Settings → Pages**, select **GitHub Actions** as the source. The [workflow](.github/workflows/pages.yml) installs the lockfile, checks the code, tests the rover and browser flows, then uploads and deploys the built site on a push to `main`. It can also be run from the Actions tab.
+GitHub Pages publishes the root of the `gh-pages` branch. The [workflow](.github/workflows/pages.yml) tests each pull request. On `main`, it uploads the tested static build, commits that artifact to `gh-pages`, and requests the native Pages build. A final browser job waits for the public release marker to match the source commit and runs the seven scenarios against the deployed URL. The workflow also supports manual runs from the Actions tab.
 
 ## Performance, accessibility and limitations
 

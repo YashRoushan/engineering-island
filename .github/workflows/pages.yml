@@ -9,6 +9,7 @@ permissions:
 concurrency:
   group: island-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,27 +24,89 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: node scripts/generate-portfolio.mjs --check
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Record the source revision
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: printf '{"source":"%s"}\n' "$GITHUB_SHA" > dist/release.json
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
-  deploy:
+
+  publish:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     permissions:
+      contents: write
       pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          enablement: true
-      - name: Publish verified build
-        id: deployment
-        uses: actions/deploy-pages@v4
+          name: github-pages
+          path: ${{ runner.temp }}/island-artifact
+      - name: Commit the tested site to the Pages publishing branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          site="$RUNNER_TEMP/island-public"
+          mkdir -p "$site"
+          tar -xf "$RUNNER_TEMP/island-artifact/artifact.tar" -C "$site"
+          test -s "$site/index.html"
+          test -s "$site/models/rover.glb"
+          touch "$site/.nojekyll"
+          git_dir=$(git rev-parse --absolute-git-dir)
+          tree=$(
+            cd "$site"
+            export GIT_DIR="$git_dir" GIT_WORK_TREE="$site" GIT_INDEX_FILE="$RUNNER_TEMP/island-pages.index"
+            git read-tree --empty
+            git add -f -- .
+            git write-tree
+          )
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          parents=()
+          if git ls-remote --exit-code --heads origin gh-pages > /dev/null; then
+            git fetch --quiet --no-tags origin refs/heads/gh-pages
+            parents=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Publish Engineering Island from $GITHUB_SHA")
+          git push origin "$commit:refs/heads/gh-pages"
+      - name: Request the native Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
 
+  verify-live:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    permissions:
+      contents: read
+    env:
+      ISLAND_TEST_URL: https://yashroushan.github.io/engineering-island/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Wait for this revision on the public URL
+        shell: bash
+        run: |
+          for attempt in {1..36}; do
+            if curl -fsS --max-time 10 "${ISLAND_TEST_URL}release.json?run=$GITHUB_RUN_ID-$attempt" | jq -e --arg sha "$GITHUB_SHA" '.source == $sha' > /dev/null; then
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "::error::GitHub Pages did not serve the expected source revision"
+          exit 1
+      - name: Exercise the deployed site in Chromium
+        run: npm run test:e2e

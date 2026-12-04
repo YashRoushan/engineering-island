@@ -65,7 +65,7 @@ const page = `<!doctype html>
     <section aria-labelledby="contact" class="page-section contact">${sectionHeading('Contact', 'contact')}
       <p><a class="mail" href="mailto:yashroushan@dal.ca">yashroushan@dal.ca</a></p><div class="actions">${profile.contacts.filter((item) => item.label !== 'Email').map((item) => anchor(item.label, item.href)).join('')}</div></section>
   </main>
-  <footer><div class="inner foot"><span>Yash Roushan · Halifax, Nova Scotia</span>${anchor('Return to the island', './')}</div></footer>
+  <footer><div class="inner foot"><span>Yash Roushan · Halifax, Nova Scotia</span><span>${anchor('Asset credits', './credits.txt')} · ${anchor('Return to the island', './')}</span></div></footer>
 </body>
 </html>
 `;
