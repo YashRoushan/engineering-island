@@ -1,31 +1,165 @@
 <!doctype html>
-<html lang="en-CA"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#132e34"><meta name="description" content="Drive through Engineering Island, Yash Roushan’s interactive software engineering portfolio, or browse the projects in a conventional portfolio."><title>Engineering Island — Yash Roushan</title><link rel="icon" href="%BASE_URL%icons/beacon.svg" type="image/svg+xml"><link rel="stylesheet" href="/src/style.css"></head>
-<body>
-<a class="skip" href="%BASE_URL%portfolio.html">Skip to the text portfolio</a>
-<main id="landing" class="landing">
-  <header class="mast"><div class="identity"><img src="%BASE_URL%icons/beacon.svg" width="43" height="43" alt=""><div><strong>Yash Roushan</strong><span>Software Engineer</span></div></div><nav aria-label="Portfolio navigation"><a href="%BASE_URL%portfolio.html#projects">Projects</a><a href="%BASE_URL%portfolio.html#experience">Experience</a><a class="nav-contact" href="%BASE_URL%portfolio.html#contact">Get in touch <span aria-hidden="true">↗</span></a></nav></header>
-  <div class="cover-grid">
-    <section class="cover-copy" aria-labelledby="cover-title">
-      <p class="eyebrow"><span class="signal"></span> Interactive portfolio</p>
-      <h1 id="cover-title">Engineering<br><em>Island.</em></h1>
-      <p class="cover-description">Take the wheel of a survey rover and explore my projects, experiments and career along an Atlantic coastline.</p>
-      <div class="launch-links"><button id="enter" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m5 10 7 3 7-3m-7 3v7"/></svg> Enter island <span aria-hidden="true">→</span></button><a class="desk-link" href="%BASE_URL%portfolio.html">Text portfolio <span aria-hidden="true">↗</span></a></div>
-      <div id="load-status" role="status" hidden><progress max="1" value="0"></progress><span></span></div>
-      <noscript><p>JavaScript is required for driving. <a href="%BASE_URL%portfolio.html">Open the complete text portfolio.</a></p></noscript>
-    </section>
-    <figure class="island-plate"><div class="plate-grid" aria-hidden="true"></div><img class="island-cover" src="%BASE_URL%images/island-cover.webp" fetchpriority="high" width="1550" height="1030" alt="A model of Engineering Island with a lighthouse, forested roads, a racing circuit and five project workshops."><div class="north" aria-hidden="true"><span>N</span><i></i></div><figcaption><span class="plate-dot"></span> Island overview <span class="rule"></span> Atlantic coast</figcaption></figure>
-  </div>
-  <footer class="cover-foot"><span><i></i> 8 districts <b>/</b> 5 projects <b>/</b> 4 experiments</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg> Halifax, Nova Scotia</span></footer>
-</main>
-<main id="game" class="game" hidden aria-label="Engineering Island driving experience">
-  <canvas id="world" aria-label="3D island. Drive with W A S D or arrow keys, E to interact, M for map and P for menu." tabindex="0"></canvas>
-  <div class="hud-top"><div class="hud-location"><img width="35" height="35" src="%BASE_URL%icons/beacon.svg" alt=""><div><small>Engineering Island</small><strong id="district">Welcome Plaza</strong></div></div>
-    <div class="hud-tools"><button data-panel="map" title="Island map (M)">Map <kbd>M</kbd></button><button data-panel="menu" title="Field menu (P)">Menu <kbd>P</kbd></button></div></div>
-  <div class="hud-bottom"><button class="mini" data-panel="map" aria-label="Open island map"><canvas id="minimap"></canvas><span>Island map <b>↗</b></span></button>
-    <div class="drive-centre"><div id="race-live" hidden aria-live="off"></div><button id="interact" hidden></button><span id="drive-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive <i></i><kbd>Space</kbd> Drift</span></div>
-    <div class="instruments"><span class="speedline"><b id="speed">0</b><span id="units">km/h</span></span><span class="boostlabel">Boost <span id="boost-pct">100%</span></span><progress id="boost" value="1" max="1" aria-label="Available boost"></progress></div></div>
-  <div class="touch" aria-label="Touch driving controls"><div><button data-key="ArrowLeft" aria-label="Steer left">←</button><button data-key="ArrowRight" aria-label="Steer right">→</button></div><div class="pedals"><button data-key="Space" aria-label="Handbrake">Drift</button><button data-key="ShiftLeft" aria-label="Boost">Boost</button><button data-key="ArrowDown" aria-label="Brake or reverse">Brake</button><button class="gas" data-key="ArrowUp" aria-label="Accelerate">Drive</button></div></div>
-  <div id="notice" role="status" aria-live="polite"></div>
-</main>
-<dialog id="panel" aria-label="Island field guide"><div class="panel-bar"><span><img src="%BASE_URL%icons/beacon.svg" alt="" width="24" height="24"> Island field guide</span><button id="close-panel" aria-label="Close panel">×</button></div><div id="panel-body"></div></dialog>
-<script type="module" src="/src/main.ts"></script></body></html>
+<html lang="en-CA">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#132e34" />
+    <meta
+      name="description"
+      content="Drive through Engineering Island, Yash Roushan’s interactive software engineering portfolio, or browse the projects in a conventional portfolio."
+    />
+    <title>Engineering Island — Yash Roushan</title>
+    <link rel="icon" href="%BASE_URL%icons/beacon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="%BASE_URL%portfolio.html">Skip to the text portfolio</a>
+    <main id="landing" class="landing">
+      <header class="mast">
+        <div class="identity">
+          <img src="%BASE_URL%icons/beacon.svg" width="43" height="43" alt="" />
+          <div><strong>Yash Roushan</strong><span>Software Engineer</span></div>
+        </div>
+        <nav aria-label="Portfolio navigation">
+          <a href="%BASE_URL%portfolio.html#projects">Projects</a
+          ><a href="%BASE_URL%portfolio.html#experience">Experience</a
+          ><a class="nav-contact" href="%BASE_URL%portfolio.html#contact"
+            >Get in touch <span aria-hidden="true">↗︎</span></a
+          >
+        </nav>
+      </header>
+      <div class="cover-grid">
+        <section class="cover-copy" aria-labelledby="cover-title">
+          <p class="eyebrow"><span class="signal"></span> Interactive portfolio</p>
+          <h1 id="cover-title">Engineering<br /><em>Island.</em></h1>
+          <p class="cover-description">
+            Take the wheel of a survey rover and explore my projects, experiments and career along an Atlantic
+            coastline.
+          </p>
+          <div class="launch-links">
+            <button id="enter" class="primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="m5 10 7 3 7-3m-7 3v7" />
+              </svg>
+              Explore island <span aria-hidden="true">→</span></button
+            ><a class="desk-link" href="%BASE_URL%portfolio.html"
+              >Browse portfolio <span aria-hidden="true">↗︎</span></a
+            >
+          </div>
+          <div class="start-preferences">
+            <label><input id="start-sound" type="checkbox" /> Sound</label
+            ><label
+              >Graphics
+              <select id="start-quality">
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+              </select></label
+            >
+          </div>
+          <p class="start-keys"><kbd>W A S D</kbd> drive <span>·</span> <kbd>E</kbd> explore</p>
+          <div id="load-status" role="status" hidden>
+            <progress max="1" value="0"></progress><span></span>
+          </div>
+          <noscript
+            ><p>
+              JavaScript is required for driving.
+              <a href="%BASE_URL%portfolio.html">Open the complete text portfolio.</a>
+            </p></noscript
+          >
+        </section>
+        <figure class="island-plate">
+          <div class="plate-grid" aria-hidden="true"></div>
+          <img
+            class="island-cover"
+            src="%BASE_URL%images/island-cover.webp"
+            fetchpriority="high"
+            width="1550"
+            height="1030"
+            alt="A model of Engineering Island with a lighthouse, forested roads, a racing circuit and five project workshops."
+          />
+          <div class="north" aria-hidden="true"><span>N</span><i></i></div>
+          <figcaption>
+            <span class="plate-dot"></span> Island overview <span class="rule"></span> Atlantic coast
+          </figcaption>
+        </figure>
+      </div>
+      <footer class="cover-foot">
+        <span><i></i> 8 districts <b>/</b> 5 projects <b>/</b> 4 experiments</span
+        ><span
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
+            <circle cx="12" cy="10" r="2.2" />
+          </svg>
+          Halifax, Nova Scotia</span
+        >
+      </footer>
+    </main>
+    <main id="game" class="game" hidden aria-label="Engineering Island driving experience">
+      <canvas
+        id="world"
+        aria-label="3D island. Drive with W A S D or arrow keys, E to interact, M for map and P for menu."
+        tabindex="0"
+      ></canvas>
+      <div class="hud-top">
+        <div class="hud-location">
+          <img width="35" height="35" src="%BASE_URL%icons/beacon.svg" alt="" />
+          <div><small>Engineering Island</small><strong id="district">Welcome Plaza</strong></div>
+        </div>
+        <div class="hud-tools">
+          <button id="hud-sound" class="compact-tool" aria-label="Enable sound" title="Toggle sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4z" />
+              <path class="sound-waves" d="M16 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14" />
+              <path class="mute-mark" d="m17 9 5 6m0-6-5 6" />
+            </svg></button
+          ><button id="hud-full" class="compact-tool" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+            </svg></button
+          ><button data-panel="map" title="Island map (M)">Map <kbd>M</kbd></button
+          ><button data-panel="menu" title="Field menu (P)">Menu <kbd>P</kbd></button>
+        </div>
+      </div>
+      <div class="hud-bottom">
+        <button class="mini" data-panel="map" aria-label="Open island map">
+          <canvas id="minimap"></canvas><span>Island map <b>↗</b></span>
+        </button>
+        <div class="drive-centre">
+          <div id="race-live" hidden aria-live="off"></div>
+          <button id="interact" hidden></button
+          ><span id="drive-keys"
+            ><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive <i></i><kbd>Space</kbd> Drift</span
+          >
+        </div>
+        <div class="instruments">
+          <span class="speedline"><b id="speed">0</b><span id="units">km/h</span></span
+          ><span class="boostlabel">Boost <span id="boost-pct">100%</span></span
+          ><progress id="boost" value="1" max="1" aria-label="Available boost"></progress>
+        </div>
+      </div>
+      <div class="touch" aria-label="Touch driving controls">
+        <div>
+          <button data-key="ArrowLeft" aria-label="Steer left">←</button
+          ><button data-key="ArrowRight" aria-label="Steer right">→</button>
+        </div>
+        <div class="pedals">
+          <button data-key="Space" aria-label="Handbrake">Drift</button
+          ><button data-key="ShiftLeft" aria-label="Boost">Boost</button
+          ><button data-key="ArrowDown" aria-label="Brake or reverse">Brake</button
+          ><button class="gas" data-key="ArrowUp" aria-label="Accelerate">Drive</button>
+        </div>
+      </div>
+      <div id="notice" role="status" aria-live="polite"></div>
+    </main>
+    <dialog id="panel" aria-label="Island field guide">
+      <div class="panel-bar">
+        <span><img src="%BASE_URL%icons/beacon.svg" alt="" width="24" height="24" /> Island field guide</span
+        ><button id="close-panel" aria-label="Close panel">×</button>
+      </div>
+      <div id="panel-body"></div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
