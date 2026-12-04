@@ -55,12 +55,11 @@ test('landing, real cover and JavaScript-free recruiter portfolio', async ({ pag
     await expect(text.locator('#stock')).toContainText('Stock Portfolio');
     await expect(text.locator('section[aria-labelledby=experience]')).toContainText('Irving Oil');
     await expect(text.locator('section[aria-labelledby=contact] a[href^="mailto:"]')).toHaveCount(1);
-    expect(
-      await text
-        .locator('#stock img')
-        .first()
-        .evaluate((img: HTMLImageElement) => img.naturalWidth),
-    ).toBeGreaterThan(0);
+    const projectImage = text.locator('#stock img').first();
+    await projectImage.scrollIntoViewIfNeeded();
+    await projectImage.evaluate((img: HTMLImageElement) => img.decode());
+    expect(await projectImage.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    await text.evaluate(() => window.scrollTo(0, 0));
     await shot(text, '06-text-portfolio');
   } finally {
     await ctx.close();
