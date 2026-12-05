@@ -100,14 +100,14 @@ export function signLabel(id: DistrictId) {
   return locationFor(id).name;
 }
 
-/** Keep roadside furniture and trees clear of the face and its posts. */
-export function nearBillboard(x: number, z: number, margin: number) {
+/** A longer clearance along the face normal protects the driver's view from either approach. */
+export function nearBillboard(x: number, z: number, margin: number, approach = margin) {
   return billboards.some(({ position, heading }) => {
     const a = (heading * Math.PI) / 180,
       dx = x - position.x,
       dz = z - position.z;
     const across = dx * Math.cos(a) + dz * Math.sin(a);
     const depth = -dx * Math.sin(a) + dz * Math.cos(a);
-    return Math.abs(across) < billboardWidth / 2 + margin && Math.abs(depth) < 0.25 + margin;
+    return Math.abs(across) < billboardWidth / 2 + margin && Math.abs(depth) < 0.25 + approach;
   });
 }

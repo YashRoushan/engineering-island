@@ -308,7 +308,7 @@ export function buildRoads(root: THREE.Group, a: ArtBatch, glow: ArtBatch, solid
       ) {
         const side = Math.floor(length / 15) % 2 ? 1 : -1;
         const [x, y, z] = ground(g, side * (w + 0.87), 0, 0.03);
-        if (!onSite(x, z, 1.35) && !nearOtherRoad(x, z, r.id, 1) && !nearBillboard(x, z, 1.2)) {
+        if (!onSite(x, z, 1.35) && !nearOtherRoad(x, z, r.id, 1) && !nearBillboard(x, z, 2.5, 16)) {
           lamp(a, glow, x, y, z, g.yaw - (side * Math.PI) / 2);
           solid(solids, x, y + 1.25, z, 0.24, 2.5, 0.24);
           if (Math.floor(length / 15) % 3 === 0) {
