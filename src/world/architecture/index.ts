@@ -15,6 +15,7 @@ import type { Block, Hinge, Motion } from './geometry';
 import { aiLab, career, education, network, plaza } from './civic';
 import { chatbot, chess, exchange, market, planning } from './projects';
 import { circuit, harbour, quay } from './waterfront';
+import { buildBillboards } from './billboards';
 const builders: Record<string, (m: Model, b: Block, h: Hinge) => void> = {
   plaza,
   stock: exchange,
@@ -101,6 +102,7 @@ export function createArchitecture(scene: Scene) {
     solids.push({ x, y, z, hx: w / 2, hy: h / 2, hz: d / 2 }),
   );
   pier.flush(dock);
+  root.add(buildBillboards(materials, solids));
   releaseBuildingPrimitives();
   scene.add(root);
   return {

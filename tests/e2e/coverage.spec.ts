@@ -43,10 +43,41 @@ test('unsupported WebGL retains a working conventional portfolio', async ({ page
   await expect(page.locator('h1')).toContainText('Yash Roushan');
 });
 
+test('sound starts on first entry, remembers mute, and can be restored in settings', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByRole('checkbox', { name: 'Sound', exact: true })).toBeChecked();
+  await page.getByRole('button', { name: /Explore island/ }).click();
+  const sound = page.locator('#hud-sound');
+  await expect(sound).toBeVisible({ timeout: 70000 });
+  await expect(sound).toHaveAccessibleName('Mute sound');
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: 'Sound', exact: true })).not.toBeChecked();
+  await page.getByRole('button', { name: /Explore island/ }).click();
+  await expect(sound).toBeVisible({ timeout: 70000 });
+  await expect(sound).toHaveAccessibleName('Enable sound');
+  await menu(page);
+  await page.getByRole('button', { name: /Settings/ }).click();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Restore default settings' }).click();
+  await expect(page.getByRole('dialog').getByRole('checkbox', { name: 'Enable sound' })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(sound).toHaveAccessibleName('Mute sound');
+});
+
 test('all eight destination entrances support travel, interactions and discovery', async ({ page }) => {
   await enter(page);
   for (const name of destinations) {
     await page.locator('.hud-tools [data-panel=map]').click();
+    if (name === 'Welcome Plaza') {
+      const picker = page.getByRole('combobox', { name: 'Roadside billboards' });
+      await expect(picker).toHaveValue('Welcome Junction');
+      await expect(picker.locator('option')).toHaveCount(7);
+      await picker.selectOption('Foundry Junction');
+      await expect(page.locator('.billboard-exits li').first()).toContainText('Beacon Circuit');
+      await expect(page.locator('.billboard-exits li').first()).toContainText('Northwest');
+    }
     await page.getByRole('button', { name: 'Travel to ' + name }).click();
     await expect(page.locator('#district')).toHaveText(name);
     await expect(page.locator('.diagnostics')).toHaveAttribute('data-grounded', 'true');

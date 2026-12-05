@@ -2,11 +2,13 @@
 
 ## Production build
 
-The static production build, TypeScript checks, ESLint, 20 Vitest cases and seven Playwright scenarios passed. The browser scenarios ran against the built site at `/engineering-island/`. The conventional portfolio was also opened in a fresh context with JavaScript disabled.
+The static production build, TypeScript checks, ESLint, 23 Vitest cases and eight Playwright scenarios passed. The browser scenarios ran against the built site at `/engineering-island/`. The conventional portfolio was also opened in a fresh context with JavaScript disabled.
 
 | Area | Verified behaviour |
 | --- | --- |
 | Vehicle | Four-wheel suspension settles. Acceleration, steering, reverse, braking, boost, drift, solid collisions and recovery are covered by the Rapier tests. Browser tests drove the production rover with keyboard, touch and simulated standard gamepad input. |
+| Wayfinding | Checks cover all 21 signed exits, both faces of each board, road clearance and all eight destinations. The browser reads the junction list and taps a billboard on the phone map. |
+| Sound | A fresh visit starts the audio context on entry. Muting persists after a reload, and restoring defaults re-enables audio. |
 | Navigation | All eight fast-travel spawns landed on navigable ground. Each destination opened an exhibit, and all eight discoveries appeared in the field log. Project galleries, previous/next navigation, map controls and modal dismissal worked. |
 | Racing | Countdown, gate order, direction, off-course cancellation, a continuous lap around the track and lap formatting passed. The browser started and cancelled a race through the normal controls. |
 | Experiments and persistence | Integer-grid route finding, cellular evolution, link-state propagation and offline responses passed unit tests. A browser test restored a failed link, reloaded the page and checked the resulting achievement and saved speed units. |
@@ -17,7 +19,7 @@ The three linked project demos, their three public repositories, the public rés
 
 ## Measured rendering performance
 
-Chromium 143 used ANGLE’s **SwiftShader software renderer**. The benchmark sampled 60 animation frames at Welcome Plaza after a three-second warm-up. The scene used each device profile’s default graphics and adaptive resolution.
+Chromium 143 used ANGLE’s **SwiftShader software renderer**. The original launch benchmark sampled 60 animation frames at Welcome Plaza after a three-second warm-up. The scene used each device profile’s default graphics and adaptive resolution.
 
 | Viewport | Mean FPS | Median frame | 95th-percentile frame | Draw calls at sample end |
 | --- | ---: | ---: | ---: | ---: |

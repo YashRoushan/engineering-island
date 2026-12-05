@@ -52,13 +52,58 @@ export class Surface {
   }
 }
 
-type Style = 'navy' | 'green' | 'copper' | 'cream';
+type Style = 'navy' | 'green' | 'copper' | 'cream' | 'road';
 const colourways: Record<Style, string[]> = {
   navy: [ink, white, brass],
   green: ['#42695d', white, '#f0c882'],
   copper: [rust, white, '#f0c882'],
   cream: [cream, ink, rust],
+  road: ['#164a42', '#fff7dd', '#eac578'],
 };
+
+function drawRouteRow(
+  c: CanvasRenderingContext2D,
+  title: string,
+  direction: number,
+  fg: string,
+  accent: string,
+) {
+  c.fillStyle = fg;
+  c.font = 'bold 58px Arial, sans-serif';
+  c.textAlign = 'left';
+  c.textBaseline = 'middle';
+  c.fillText(title, 104, 58, 389);
+  c.fillStyle = accent;
+  c.fillRect(86, 15, 3, 82);
+  c.translate(45, 56);
+  c.fillStyle = fg;
+  c.beginPath();
+  if (direction === 4) {
+    c.strokeStyle = fg;
+    c.lineWidth = 9;
+    c.moveTo(18, 21);
+    c.lineTo(18, -6);
+    c.arc(1, -6, 17, 0, Math.PI, true);
+    c.lineTo(-16, 12);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(-31, 9);
+    c.lineTo(-16, 30);
+    c.lineTo(-1, 9);
+  } else {
+    c.rotate((direction * Math.PI) / 4);
+    c.moveTo(0, -30);
+    c.lineTo(24, -5);
+    c.lineTo(8, -5);
+    c.lineTo(8, 26);
+    c.lineTo(-8, 26);
+    c.lineTo(-8, -5);
+    c.lineTo(-24, -5);
+  }
+  c.closePath();
+  c.fill();
+}
+
 type Tile = { l: number; r: number; t: number; b: number };
 export class Materials {
   wall = new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: T.DoubleSide });
@@ -82,8 +127,8 @@ export class Materials {
     texture.anisotropy = 4;
     this.paint = new T.MeshBasicMaterial({ map: texture, side: T.DoubleSide });
   }
-  tile(title: string, sub: string, style: Style): Tile {
-    const key = [title, sub, style].join('/'),
+  tile(title: string, sub: string, style: Style, direction?: number): Tile {
+    const key = [title, sub, style, direction].join('/'),
       cached = this.tiles.get(key);
     if (cached) return cached;
     const i = this.tiles.size,
@@ -96,26 +141,33 @@ export class Materials {
     if (y + h > 2048) throw Error('Building signage atlas is full');
     c.fillStyle = bg;
     c.fillRect(x, y, w, h);
-    c.strokeStyle = acc;
-    c.lineWidth = 2;
-    c.strokeRect(x + 8, y + 8, w - 16, h - 16);
-    c.fillStyle = fg;
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    c.font = 'bold 57px "Trebuchet MS", Arial, sans-serif';
-    c.fillText(title.toUpperCase(), x + w / 2, y + (sub ? 43 : 58), w - 40);
-    if (sub) {
-      c.fillStyle = acc;
-      c.font = 'bold 21px Arial, sans-serif';
-      c.fillText(sub.toUpperCase().split('').join(' '), x + w / 2, y + 83, w - 50);
-    }
-    for (const dx of [17, w - 17])
-      for (const dy of [18, h - 18]) {
+    if (direction !== undefined) {
+      c.save();
+      c.translate(x, y);
+      drawRouteRow(c, title, direction, fg, acc);
+      c.restore();
+    } else {
+      c.strokeStyle = acc;
+      c.lineWidth = 2;
+      c.strokeRect(x + 8, y + 8, w - 16, h - 16);
+      c.fillStyle = fg;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = 'bold 57px "Trebuchet MS", Arial, sans-serif';
+      c.fillText(title.toUpperCase(), x + w / 2, y + (sub ? 43 : 58), w - 40);
+      if (sub) {
         c.fillStyle = acc;
-        c.beginPath();
-        c.arc(x + dx, y + dy, 2, 0, Math.PI * 2);
-        c.fill();
+        c.font = 'bold 21px Arial, sans-serif';
+        c.fillText(sub.toUpperCase().split('').join(' '), x + w / 2, y + 83, w - 50);
       }
+      for (const dx of [17, w - 17])
+        for (const dy of [18, h - 18]) {
+          c.fillStyle = acc;
+          c.beginPath();
+          c.arc(x + dx, y + dy, 2, 0, Math.PI * 2);
+          c.fill();
+        }
+    }
     const tile = {
       l: (x + 1) / 2048,
       r: (x + w - 1) / 2048,
@@ -269,8 +321,9 @@ export class Model {
     h: number,
     style: Style = 'navy',
     sub = '',
+    direction?: number,
   ) {
-    const t = this.materials.tile(title, sub, style),
+    const t = this.materials.tile(title, sub, style, direction),
       m = this.basis.clone().multiply(matrix([x, y, z], [w, h, 1]));
     for (const [a, b] of [
       [-0.5, -0.5],

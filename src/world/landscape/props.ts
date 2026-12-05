@@ -155,25 +155,6 @@ export function lamp(a: ArtBatch, glow: ArtBatch, x: number, y: number, z: numbe
   glow.cyl('#ffe3a2', x, y + 3.78, z, 0.22, 0.2, 0.22, 6, yaw);
   a.cyl('#405b56', x, y + 3.66, z, 0.19, 0.05, 0.19, 6);
 }
-export function roadSign(a: ArtBatch, x: number, y: number, z: number, yaw: number, colour: string) {
-  a.cyl('#aaa58d', x, y + 1.12, z, 0.07, 2.23, 0.07, 6);
-  a.box(colour, x, y + 2, z, 1.37, 0.53, 0.1, yaw);
-  const dx = Math.sin(yaw) * 0.059,
-    dz = Math.cos(yaw) * 0.059;
-  a.box('#f3e3ba', x + dx, y + 2, z + dz, 0.65, 0.063, 0.02, yaw);
-  a.box(
-    '#f3e3ba',
-    x + dx + 0.25 * Math.cos(yaw),
-    y + 2.06,
-    z + dz - 0.25 * Math.sin(yaw),
-    0.27,
-    0.065,
-    0.02,
-    yaw,
-    0,
-    -0.5,
-  );
-}
 export function buoy(a: ArtBatch, x: number, y: number, z: number, port: boolean) {
   const c = port ? '#ba5847' : '#43816e';
   a.cyl('#41585a', x, y + 0.06, z, 0.45, 0.28, 0.45, 8);

@@ -754,6 +754,71 @@ dialog::backdrop {
   margin-right: 6px;
   background: var(--place-color);
 }
+.billboard-guide {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 14px;
+  background: #f3edda;
+  border: 1px solid #b7c1ac;
+  border-radius: 5px;
+  padding: 10px 12px;
+  margin: 10px 0 14px;
+  color: #214239;
+}
+.map-sheet {
+  position: relative;
+}
+.map-sheet .map-tools {
+  position: absolute;
+  right: 9px;
+  bottom: 8px;
+  margin: 0;
+}
+.map-sheet .map-tools button {
+  padding: 6px 9px;
+  min-height: 34px;
+}
+.billboard-guide label {
+  font-weight: 700;
+  font-size: 13px;
+}
+.billboard-guide select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 34px;
+  padding: 3px 7px;
+  border: 1px solid #a8b5a5;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: #fffaf0;
+}
+.billboard-exits {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.billboard-exits li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 0;
+  font-size: 13px;
+}
+.billboard-exits b {
+  width: 24px;
+  text-align: center;
+  border-left: 4px solid var(--route-color);
+  color: #fff5d8;
+  background: #164a42;
+}
+.billboard-exits small {
+  margin-left: auto;
+  color: #475d50;
+}
 .small-nav,
 .row-actions {
   margin-top: 18px;

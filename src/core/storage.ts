@@ -1,6 +1,6 @@
 import {createStore} from 'zustand/vanilla';
 import {LOCATIONS,type DistrictId} from '../data/world';
-export const defaults={sound:false,master:.72,music:.18,effects:.8,quality:'medium',shadows:'low',resolution:1,time:'day',weather:'clear',sensitivity:1,camera:'follow',shake:true,minimap:true,units:'km/h',reduced:false,ghost:true};
+export const defaults={sound:true,master:.72,music:.18,effects:.8,quality:'medium',shadows:'low',resolution:1,time:'day',weather:'clear',sensitivity:1,camera:'follow',shake:true,minimap:true,units:'km/h',reduced:false,ghost:true};
 export type Settings=typeof defaults;
 export type GhostSample={t:number;x:number;y:number;z:number;yaw:number};
 export type Progress={discovered:DistrictId[];projects:string[];exhibits:string[];collected:number[];earned:string[];distance:number;last:number|null;best:number|null;ghost:GhostSample[]};

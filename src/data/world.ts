@@ -8,7 +8,7 @@ export type Solid = {x:number;z:number;y:number;hx:number;hy:number;hz:number;ya
 const p = (x:number,z:number): Point => ({x,z});
 const sp = (x:number,z:number,yaw=0): Spawn => ({x,z,yaw});
 export const LOCATIONS: Location[] = [
- {id:'plaza',name:'Welcome Plaza',short:'Plaza',color:'#e99150',spawn:sp(0,13,-1.46),radius:10,description:'The island directory and your first drive.'},
+ {id:'plaza',name:'Welcome Plaza',short:'Plaza',color:'#e99150',spawn:sp(0,13,-1.52),radius:10,description:'The island directory and your first drive.'},
  {id:'software',name:'Software District',short:'Software',color:'#e17353',spawn:sp(-40,35,1.12),radius:10,description:'Explore project exhibitions along Foundry Row.'},
  {id:'ai',name:'AI Research Laboratory',short:'AI Lab',color:'#9977a5',spawn:sp(-30,-8,-0.3),radius:10,description:'Run interactive experiments and try the offline field guide.'},
  {id:'network',name:'Network Operations Centre',short:'Network',color:'#648ab3',spawn:sp(-36,-45,-1.32),radius:10,description:'Inspect a simulated network and restore service.'},

@@ -169,6 +169,9 @@ export async function createGame(
     );
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // Keep the verges and directional signs in view on portrait screens.
+    const roadView = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(26)) / camera.aspect);
+    camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(roadView), 51, 94);
     camera.updateProjectionMatrix();
   };
   const apply = (s: Settings) => {

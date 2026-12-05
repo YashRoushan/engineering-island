@@ -58,16 +58,9 @@ export function settingsPanel(host: HTMLElement, audio: IslandAudio, refresh: ()
         input.onchange = async () => {
           const on = input.checked;
           if (key === 'sound') {
-            if (on) {
-              const ok = await audio.enable();
-              if (!ok) {
-                input.checked = false;
-                setSetting('sound', false);
-                return;
-              }
-            } else audio.setEnabled(false);
-          }
-          setSetting(key, on);
+            input.checked = await audio.setEnabled(on);
+            setSetting(key, input.checked);
+          } else setSetting(key, on);
         };
       } else {
         input.type = 'range';
@@ -87,10 +80,11 @@ export function settingsPanel(host: HTMLElement, audio: IslandAudio, refresh: ()
   const settings = document.createElement('button');
   settings.className = 'secondary';
   settings.textContent = 'Restore default settings';
-  settings.onclick = () => {
+  settings.onclick = async () => {
     if (!window.confirm('Restore the default controls, graphics and sound settings?')) return;
     resetSettings();
-    audio.setEnabled(defaults.sound);
+    const sound = await audio.setEnabled(defaults.sound);
+    if (sound !== defaults.sound) setSetting('sound', sound);
     refresh();
   };
   row.append(settings);

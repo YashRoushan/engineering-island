@@ -19,7 +19,7 @@ An Atlantic-inspired driving portfolio for Yash Roushan, a software engineer in 
 | Beacon Circuit | Timed laps, ordered checkpoints, local records and the personal-best ghost |
 | Contact Harbour | Lighthouse, public résumé and contact links |
 
-Use the atlas to travel to any district. Fifteen achievements and five survey markers track exploration. Settings, discoveries and racing records stay in the current browser. The game synthesises its engine, tyres, horn, music and coastal ambience with the Web Audio API.
+Seven two-sided roadside billboards guide drivers through junctions. Gold sign icons appear on both maps. Select a billboard on the full map to see its three exits and the roads they follow. Use the atlas to travel to any district. Fifteen achievements and five survey markers track exploration. Settings, discoveries and racing records stay in the current browser. The game synthesises its engine, tyres, horn, music and coastal ambience with the Web Audio API.
 
 ## Local development
 
@@ -86,11 +86,11 @@ npm run test:e2e
 
 Browser tests run against the built site at its repository subpath. Set `ISLAND_TEST_URL` to test a deployed base URL or `ISLAND_CHROME` to use an existing Chromium executable. Performance measurements and browser captures are in the [test report](docs/QA.md).
 
-GitHub Pages publishes the root of the `gh-pages` branch. The [workflow](.github/workflows/pages.yml) tests each pull request. On `main`, it uploads the tested static build, commits that artifact to `gh-pages`, and requests the native Pages build. A final browser job waits for the public release marker to match the source commit and runs the seven scenarios against the deployed URL. The workflow also supports manual runs from the Actions tab.
+GitHub Pages publishes the root of the `gh-pages` branch. The [workflow](.github/workflows/pages.yml) tests each pull request. On `main`, it uploads the tested static build, commits that artifact to `gh-pages`, and requests the native Pages build. A final browser job waits for the public release marker to match the source commit and runs the browser suite against the deployed URL. The workflow also supports manual runs from the Actions tab.
 
 ## Performance, accessibility and limitations
 
-The landing page loads the game engine and physics only when the visitor selects Explore. The HTML portfolio can be used without WebGL. The game caps pixel density, pools effects, bounds physics catch-up, and supports a lower graphics preset for touchscreens. Sound starts only after user interaction. Menus support keyboard focus, touch, controller input and reduced motion.
+The landing page loads the game engine and physics only when the visitor selects Explore. The HTML portfolio can be used without WebGL. The game caps pixel density, pools effects, bounds physics catch-up, and supports a lower graphics preset for touchscreens. Sound starts by default when a visitor selects Explore island. The landing checkbox and in-game speaker remember a saved mute. Menus support keyboard focus, touch, controller input and reduced motion.
 
 Device and browser support determines fullscreen and gamepad availability. Mobile testing uses emulated touch input, and controller tests use the standard Gamepad API. See the test report for measured performance and test conditions. Project exhibits link public demonstrations and source where available. DalChess and Quick Cash use verified captures and descriptions. The network exercise contains fictional infrastructure.
 

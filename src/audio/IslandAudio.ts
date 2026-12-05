@@ -12,7 +12,7 @@ const IDLE: AudioFrame = {
   paused: true,
 };
 
-/** Creates no nodes until the visitor enables sound. All assets are synthesised on device. */
+/** Creates audio nodes within the entry or unmute gesture. All assets are synthesised on device. */
 export class IslandAudio {
   private context?: AudioContext;
   private graph?: Synthesis;
@@ -52,11 +52,11 @@ export class IslandAudio {
     }
   }
 
-  setEnabled(enabled: boolean) {
-    if (this.disposed || !this.context) return;
-    this.enabled = enabled;
-    if (enabled) void this.resume();
-    else this.hibernate();
+  async setEnabled(enabled: boolean): Promise<boolean> {
+    if (enabled) return this.enable();
+    this.enabled = false;
+    if (this.context && !this.disposed) this.hibernate();
+    return false;
   }
 
   private hibernate() {

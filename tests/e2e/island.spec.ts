@@ -203,6 +203,14 @@ test('mobile layout, touch acceleration and accessible map', async ({ browser, b
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await shot(page, '09-mobile-driving');
     await page.locator('.hud-tools').getByRole('button', { name: /Map/ }).tap();
+    const atlas = modal(page).locator('.atlas-large');
+    const size = await atlas.boundingBox();
+    expect(size).toBeTruthy();
+    // On the unzoomed, north-up map, North Coast Road is just east of the centre line.
+    const scale = Math.min(size!.width / 275, size!.height / 224);
+    await atlas.tap({ position: { x: size!.width / 2 + 2 * scale, y: size!.height / 2 - 40 * scale } });
+    await expect(page.getByRole('combobox', { name: 'Roadside billboards' })).toHaveValue('North Coast Road');
+    await expect(page.locator('.billboard-exits')).toContainText('Network Operations Centre');
     await modal(page).getByRole('button', { name: 'Travel to Career Avenue' }).tap();
     await expect(page.locator('#district')).toHaveText('Career Avenue');
   } finally {
