@@ -69,12 +69,18 @@ export async function createGame(
   loading: (fraction: number, label: string) => void,
 ) {
   loading(0.13, 'Starting the renderer');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  // Multisampling is fixed at WebGL context creation. Reserve it for the two higher presets.
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: islandStore.getState().settings.quality !== 'low',
+    powerPreference: 'high-performance',
+  });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(51, 1, 0.16, 430);
+  const camera = new THREE.PerspectiveCamera(51, 1, 0.16, 2200);
+  camera.layers.enable(1);
   const env = new Environment(scene, renderer);
   physicsReady ??= RAPIER.init();
   await physicsReady;
@@ -83,9 +89,10 @@ export async function createGame(
   ground(world);
   loading(0.39, 'Building the island roads');
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-  const land = createLandscape(scene);
-  const buildings = createArchitecture(scene);
+  const land = createLandscape(scene, env.sky);
+  const buildings = createArchitecture(scene, env.sky);
   const solids = [...land.solids, ...buildings.solids];
+  land.ground.shade(solids);
   for (const s of solids) {
     const angle = (s.yaw || 0) / 2;
     world.createCollider(
@@ -97,6 +104,7 @@ export async function createGame(
   const follow = new FollowCamera(camera, solids);
   loading(0.72, 'Preparing the survey rover');
   const rover = await Rover.create(world, scene);
+  rover.setSky(env.sky);
   const markerShape = new THREE.OctahedronGeometry(0.58);
   const markerPaint = new THREE.MeshStandardMaterial({
     color: 0xffb652,
@@ -129,7 +137,7 @@ export async function createGame(
       o.castShadow = false;
       o.receiveShadow = false;
     }
-    if (o instanceof THREE.Light) o.visible = false;
+    if (o instanceof THREE.Light || o instanceof THREE.Sprite) o.visible = false;
   });
   ghost.visible = false;
   scene.add(ghost);
@@ -150,7 +158,6 @@ export async function createGame(
     driftTime = 0,
     lastImpact = 0,
     checkpointSound = 0,
-    dirt = false,
     ghostIndex = 0;
   let adaptiveScale = 1,
     qualityAge = 0,
@@ -221,11 +228,14 @@ export async function createGame(
     }
     if (islandStore.getState().progress.distance >= 50) award('first');
   }
+  function autoLights() {
+    return env.night > 0.45 || settings.weather === 'rain' || settings.weather === 'fog';
+  }
   function warp(target: Spawn) {
     flush();
     input.clear();
     rover.reset({ ...target, y: heightAt(target.x, target.z) + 0.1 });
-    rover.render(1, 0, lights ?? env.night > 0.55, settings.reduced);
+    rover.render(1, 0, lights ?? autoLights(), settings.reduced, settings.weather === 'rain');
     safe = target;
     accum = 0;
     follow.reset();
@@ -332,6 +342,8 @@ export async function createGame(
         drift: false,
         shore: 0,
         waterfall: 0,
+        rain: settings.weather === 'rain',
+        offRoad: 0,
         paused: true,
       });
       return;
@@ -350,6 +362,7 @@ export async function createGame(
       rover.step(
         STEP,
         was === 'countdown' ? { throttle: 0, brake: 0, steer: 0, boost: false, handbrake: true } : controls,
+        settings.weather === 'rain',
       );
       world.step();
       rover.afterStep(STEP);
@@ -374,7 +387,13 @@ export async function createGame(
         audio.cue('count');
       }
     }
-    rover.render(Math.min(1, accum / STEP), dt, lights ?? env.night > 0.55, settings.reduced, dirt);
+    rover.render(
+      Math.min(1, accum / STEP),
+      dt,
+      lights ?? autoLights(),
+      settings.reduced,
+      settings.weather === 'rain',
+    );
     if (rover.needsRecovery || shoreRatio(p.x, p.z) > 1.022 || p.y < -2.1) recover();
     env.update(clock, settings.reduced ? 0 : dt, p, settings);
     land.update(
@@ -412,7 +431,7 @@ export async function createGame(
       fly.amount,
     );
     shadowAge += dt;
-    if (shadowAge > 0.15 && lastShadow.distanceToSquared(p) > 0.16) {
+    if (shadowAge > 0.15 && (lastShadow.distanceToSquared(p) > 0.16 || settings.time === 'cycle')) {
       renderer.shadowMap.needsUpdate = true;
       lastShadow.copy(p);
       shadowAge = 0;
@@ -431,6 +450,9 @@ export async function createGame(
         resize();
       }
     }
+    land.showNearbyGrass(camera.position);
+    if (settings.weather === 'rain')
+      land.ground.reflect(renderer, scene, camera, heightAt(p.x, p.z) + 0.11, settings);
     renderer.render(scene, camera);
     if (rover.impact > 0.3 && clock - lastImpact > 0.5) {
       lastImpact = clock;
@@ -444,13 +466,14 @@ export async function createGame(
       drift: rover.drifting,
       shore: THREE.MathUtils.clamp((shoreRatio(p.x, p.z) - 0.6) * 3, 0, 1),
       waterfall: Math.max(0, 1 - Math.hypot(p.x - WATERFALL.x, p.z - WATERFALL.z) / 30),
+      rain: settings.weather === 'rain',
+      offRoad: rover.grounded ? rover.offRoad : 0,
       paused: false,
     });
     uiAge += dt;
     if (uiAge > 0.12) {
       uiAge = 0;
       const road = nearestRoad(p.x, p.z);
-      dirt = road.distance > 4.3;
       if (road.distance < 2.2 && rover.grounded) safe = { x: road.x, z: road.z, yaw: rover.yaw };
       if (metres >= 10) flush();
       updateData();
@@ -495,7 +518,7 @@ export async function createGame(
       updateData();
     },
     toggleLights: () => {
-      lights = !(lights ?? env.night > 0.55);
+      lights = !(lights ?? autoLights());
       return lights;
     },
     cue: () => audio.cue('select'),

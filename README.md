@@ -21,6 +21,14 @@ An Atlantic-inspired driving portfolio for Yash Roushan, a software engineer in 
 
 Seven two-sided roadside billboards guide drivers through junctions. Gold sign icons appear on both maps. Select a billboard on the full map to see its three exits and the roads they follow. Use the atlas to travel to any district. Fifteen achievements and five survey markers track exploration. Settings, discoveries and racing records stay in the current browser. The game synthesises its engine, tyres, horn, music and coastal ambience with the Web Audio API.
 
+## Driving in changing weather
+
+In **Menu → Settings**, set **Weather** to **Rain** or **Fog** to switch on the automatic headlights. Try **Morning** for long shadows or **Night** to follow the streetlights into Contact Harbour. The rear wiper sweeps in rain unless reduced motion is enabled. Puddles reflect the rover and nearby scenery on Medium and High. Low uses the sky colour to keep the road sheen without a second scene render.
+
+The suspension samples the surface under each tyre. Braking on wet asphalt takes more distance, and cutting onto grass reduces cornering grip. The body leans into the suspension as you brake or turn. Engine pitch drops on a gear change, and the tyres sound different on wet roads and loose ground.
+
+![Road reflections and the junction signs in rain](docs/screenshots/rain.webp)
+
 ## Local development
 
 Use Node.js 22.18 or later and npm.
@@ -90,7 +98,7 @@ GitHub Pages publishes the root of the `gh-pages` branch. The [workflow](.github
 
 ## Performance, accessibility and limitations
 
-The landing page loads the game engine and physics only when the visitor selects Explore. The HTML portfolio can be used without WebGL. The game caps pixel density, pools effects, bounds physics catch-up, and supports a lower graphics preset for touchscreens. Sound starts by default when a visitor selects Explore island. The landing checkbox and in-game speaker remember a saved mute. Menus support keyboard focus, touch, controller input and reduced motion.
+The landing page loads the game engine and physics only when the visitor selects Explore. The HTML portfolio can be used without WebGL. The game caps pixel density, pools effects, bounds physics catch-up, and supports a lower graphics preset for touchscreens. Starting with Low graphics skips multisampling to reduce the load on slower devices. Sound starts by default when a visitor selects Explore island. The landing checkbox and in-game speaker remember a saved mute. Menus support keyboard focus, touch, controller input and reduced motion.
 
 Device and browser support determines fullscreen and gamepad availability. Mobile testing uses emulated touch input, and controller tests use the standard Gamepad API. See the test report for measured performance and test conditions. Project exhibits link public demonstrations and source where available. DalChess and Quick Cash use verified captures and descriptions. The network exercise contains fictional infrastructure.
 

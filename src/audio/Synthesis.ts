@@ -7,6 +7,8 @@ export interface AudioFrame {
   boost: number | boolean;
   shore: number;
   waterfall: number;
+  rain: boolean;
+  offRoad: number;
   paused: boolean;
 }
 export function clamp(v: number | boolean) {
@@ -26,6 +28,7 @@ const SCORE = [
 ] as const;
 const BASS = [50, 53, 48, 52, 53, 50, 55, 53] as const;
 const BEAT = 60 / 78;
+const SHIFT_SPEEDS = [8, 14, 21, 28, 35];
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 const smooth = (p: AudioParam, value: number, now: number, time = 0.08) =>
   p.setTargetAtTime(value, now, time);
@@ -50,6 +53,9 @@ export class Synthesis {
   private readonly surf: Layer;
   private readonly falls: Layer;
   private readonly rush: Layer;
+  private readonly rain: Layer;
+  private readonly rolling: Layer;
+  private gear = 0;
   private musicLevel = 0;
   private nextBeat = 0;
   private step = 0;
@@ -95,6 +101,8 @@ export class Synthesis {
     this.surf = this.noise('lowpass', 620, 0.8, 0.52, 2.2);
     this.falls = this.noise('highpass', 570, 0.6, -0.5, 3.1);
     this.rush = this.noise('bandpass', 850, 0.7, 0.12, 1.8);
+    this.rain = this.noise('highpass', 2350, 0.4, -0.12, 2.56);
+    this.rolling = this.noise('bandpass', 480, 0.9, 0.08, 3.5);
   }
 
   private track<T extends AudioNode>(n: T): T {
@@ -157,12 +165,23 @@ export class Synthesis {
       boost = clamp(f.boost);
     const active = f.paused ? 0 : 1,
       outdoors = f.paused ? 0.28 : 1;
-    const revs = 32 + 68 * v + 14 * throttle + 8 * boost;
+    // Downshift at a lower speed to keep the engine from hunting between gears.
+    const dirt = clamp(f.offRoad);
+    const wet = Number(f.rain);
+    while (this.gear < SHIFT_SPEEDS.length - 1 && speed > SHIFT_SPEEDS[this.gear]) this.gear++;
+    while (this.gear > 0 && speed < SHIFT_SPEEDS[this.gear - 1] * 0.74) this.gear--;
+    const load = Math.min(1, speed / SHIFT_SPEEDS[this.gear]);
+    const revs = 30 + 73 * load + 11 * throttle + 6 * boost;
     smooth(this.motor.frequency, revs + Math.sin(this.elapsed * 11) * (1.1 - v * 0.5), t, 0.065);
-    smooth(this.motorFilter.frequency, 190 + v * 340 + throttle * 160, t);
+    smooth(this.motorFilter.frequency, 170 + load * 330 + throttle * 160, t);
     smooth(this.motorGain.gain, (0.078 + throttle * 0.067 + v * 0.018) * active, t);
     smooth(this.exhaust.gain.gain, (0.08 + throttle * 0.23) * active, t);
-    smooth(this.tyres.gain.gain, (0.31 * drift + brake * 0.2) * Math.min(1, speed / 7) * active, t);
+    const tyreGain = (0.31 * drift + brake * 0.16) * Math.min(1, speed / 7) * active;
+    smooth(this.tyres.gain.gain, tyreGain * (1 - dirt * 0.78) * (1 - wet * 0.44), t);
+    const rumble = 0.8 + 0.2 * Math.sin(this.elapsed * 31);
+    smooth(this.rolling.gain.gain, (0.039 + 0.26 * dirt * rumble + 0.115 * wet) * Math.sqrt(v) * active, t);
+    smooth(this.rolling.filter.frequency, 540 + v * 460 + 830 * wet - 320 * dirt, t);
+    smooth(this.rain.gain.gain, 0.047 * wet * outdoors, t, 0.28);
     smooth(this.tyres.filter.frequency, 920 + 690 * v + 100 * Math.sin(this.elapsed * 4), t);
     smooth(this.rush.gain.gain, boost * active * 0.24, t);
     smooth(this.rush.filter.frequency, 740 + 1450 * v, t);

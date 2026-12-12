@@ -52,7 +52,7 @@ export const billboards: Billboard[] = [
   },
   {
     name: 'Harbour Approach',
-    position: point(70, 33),
+    position: point(70, 37.5),
     junction: point(66, 27),
     heading: 128,
     exits: [exit('career', 59, 3), exit('plaza', 59, 18), exit('software', 40, 43)],

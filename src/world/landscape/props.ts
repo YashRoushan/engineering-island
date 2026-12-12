@@ -2,42 +2,28 @@ import * as THREE from 'three';
 import { ArtBatch, Surface, pick, type V3 } from './art';
 
 type RNG = () => number;
+// Three offset whorls form each spruce. A folded silhouette keeps the boughs
+// distinct at road level without submitting every small branch for the whole island.
 function whorl() {
-  const n = 10,
-    vs: number[] = [],
-    base: number[][] = [],
-    neck: number[][] = [];
-  for (let i = 0; i < n; i++) {
-    const t = (i / n) * Math.PI * 2,
-      r = i % 2 ? 0.81 : 1;
-    base.push([r * Math.cos(t), i % 2 ? -0.34 : -0.5, r * Math.sin(t)]);
-    neck.push([0.58 * r * Math.cos(t + 0.09), -0.05, 0.58 * r * Math.sin(t + 0.09)]);
+  const vertices: number[] = [];
+  const spokes = 9;
+  const ring: V3[] = [];
+  for (let i = 0; i < spokes * 2; i++) {
+    const angle = (Math.PI * i) / spokes;
+    const tip = i % 2 === 0;
+    const length = (tip ? 0.97 : 0.64) + 0.078 * Math.sin(3.74 * i);
+    const y = (tip ? -0.43 : -0.23) + 0.061 * Math.cos(2.4 * i);
+    ring.push([Math.cos(angle) * length, y, Math.sin(angle) * length]);
   }
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n;
-    vs.push(
-      ...base[i]!,
-      ...neck[i]!,
-      ...base[j]!,
-      ...base[j]!,
-      ...neck[i]!,
-      ...neck[j]!,
-      ...neck[j]!,
-      ...neck[i]!,
-      0.03,
-      0.5,
-      0.02,
-      ...base[j]!,
-      0,
-      -0.34,
-      0,
-      ...base[i]!,
-    );
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i],
+      b = ring[(i + 1) % ring.length];
+    vertices.push(0, 0.5, 0, ...b, ...a, 0, -0.32, 0, ...a, ...b);
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(vs, 3));
-  g.computeVertexNormals();
-  return g;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.computeVertexNormals();
+  return geometry;
 }
 const conifers = [
   ['#315b4a', '#42765b', '#578360'],
@@ -51,7 +37,7 @@ export function spruce(a: ArtBatch, x: number, y: number, z: number, h: number, 
     lean = (r() - 0.5) * 0.09,
     w = h * (0.21 + r() * 0.05),
     c = pick(conifers, r);
-  a.cyl('#826953', x, y + h * 0.2, z, h * 0.047, h * 0.4, h * 0.047, 6, yaw);
+  a.cyl('#826953', x, y + h * 0.2, z, h * 0.031, h * 0.4, h * 0.031, 6, yaw);
   a.put('spruce', whorl, c[0]!, x, y + h * 0.46, z, w, h * 0.54, w * 1.04, yaw, 0, lean);
   a.put(
     'spruce',

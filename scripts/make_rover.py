@@ -96,7 +96,12 @@ for s in (-1,1):
     for near,far,top1,top2 in [(-.54,.377,-.252,.376),(.491,1.43,.499,1.379)]:
         body.face([(s*.891,1.40,near),(s*.891,1.40,far),(s*.823,1.868,top2),(s*.823,1.868,top1)],GLASS,(s,.1,0))
         body.face([(s*.833,1.80,top1+.04),(s*.833,1.80,top2-.04),(s*.825,1.86,top2-.05),(s*.825,1.86,top1+.06)],SKY,(s,.1,0))
-    body.face([(s*.093,1.417,1.712),(s*.767,1.417,1.712),(s*.713,1.853,1.628),(s*.092,1.853,1.628)],GLASS,(0,.2,1))
+    pane=[(s*.093,1.417,1.712),(s*.767,1.417,1.712),(s*.713,1.853,1.628),(s*.092,1.853,1.628)]
+    body.face(pane,GLASS,(0,.2,1))
+    for a,b in zip(pane,pane[1:]+pane[:1]):
+        body.tube(a,b,.016,RUBBER,6)
+    body.tube((s*.26,1.393,-.659),(s*.45,1.48,-.61),.012,DARK,5)
+    body.tube((s*.18,1.451,-.632),(s*.71,1.502,-.602),.014,RUBBER,5)
     body.box((s*.946,1.22,.19),(.035,.048,.201),DARK,.016)
     body.box((s*.972,.62,0),(.142,.086,1.32),STEEL,.026)
     for z in (-.33,-.12):
@@ -111,6 +116,18 @@ for s in (-1,1):
     body.box((s*1.086,1.564,-.51),(.143,.13,.135),DARK,.025)
     body.box((s*1.084,1.568,-.44),(.104,.092,.008),SKY)
 for x in (-.62,-.44,-.26,-.08,.1,.28,.46,.64): body.box((x,1.064,1.798),(.027,.291,.02),RUST)
+# Split tailgate, rear wiper, centre stop lamp and hinged spare carrier.
+body.box((-.49,1.145,1.817),(.252,.088,.044),DARK,.02)
+body.box((-.49,1.165,1.851),(.213,.036,.06),METAL,.01)
+for y,z in ((.993,1.822),(1.294,1.797)):
+    body.box((.63,y,z),(.12,.043,.046),STEEL)
+    body.tube((.63,y-.037,z+.024),(.63,y+.037,z+.024),.023,METAL,6)
+body.tube((-.261,1.384,1.715),(-.261,1.384,1.77),.037,NAVY)
+wiper=Mesh()
+wiper.tube((0,0,.016),(-.247,.09,.015),.017,DARK,6)
+wiper.tube((-.417,.107,0),(-.067,.067,0),.018,RUBBER,6)
+body.box((0,1.903,1.639),(.422,.07,.074),DARK,.02)
+tail.box((0,1.903,1.68),(.341,.041,.022),RED)
 body.wheel((.30,1.14,1.905),1,True)
 body.hull([(1.929,.843,-.377,1.678,.096),(1.992,.877,-.421,1.704,.098),(2.047,.811,-.378,1.66,.103)],CREAM)
 for s in (-1,1):
@@ -135,7 +152,10 @@ for s in (-1,1):
     body.box((s*.689,.686,-2.07),(.112,.083,.055),ORANGE,.018)
     body.box((s*.779,1.088,1.798),(.190,.295,.074),NAVY)
     body.box((s*.779,1.153,1.846),(.148,.065,.024),AMBER)
-    tail.box((s*.779,1.082,1.848),(.147,.064,.023),RED)
+    tail.box((s*.779,1.073,1.848),(.157,.081,.03),RED)
+    body.box((s*.788,.738,1.944),(.186,.040,.018),RED)
+    body.box((s*.547,.703,1.942),(.107,.096,.084),STEEL,.02)
+    body.tube((s*.547,.702,1.977),(s*.547,.629,2.017),.028,METAL,6)
     body.box((s*.779,.991,1.846),(.148,.049,.026),WHITE)
     body.box((s*.538,2.066,-.289),(.216,.113,.106),DARK,.022)
     front.box((s*.538,2.067,-.348),(.173,.06,.018),WHITE)
@@ -143,7 +163,14 @@ body.tube((-.59,.987,-2.03),(.59,.987,-2.03),.027,DARK)
 body.box((0,.731,1.838),(1.924,.184,.208),NAVY,.082)
 body.tube((-.63,1.92,1.53),(-.632,2.46,1.585),.011,NAVY,5)
 body.box((-.47,.90,1.815),(.405,.143,.036),CREAM,.02)
-for x in (-.57,-.525,-.445,-.40): body.box((x,.90,1.839),(.016,.065,.008),NAVY)
+# EI 08 survey fleet plate. Flat inlaid glyphs keep the existing enamel draw call.
+digits=['111100111100111','111010010010111','111101101101111','111101111101111']
+for x,glyph in zip((-.618,-.552,-.432,-.366),digits):
+    for index,bit in enumerate(glyph):
+        if bit=='0': continue
+        xx=x+.016*(index%3)
+        yy=.938-.018*(index//3)
+        body.face([(xx,yy,1.837),(xx+.016,yy,1.837),(xx+.016,yy-.018,1.837),(xx,yy-.018,1.837)],NAVY,(0,0,1))
 
 blob,views,accessors,meshes,nodes=bytearray(),[],[],[],[]
 def accessor(vals,kind,component,fmt,target,normalized=False,bounds=False):
@@ -168,6 +195,7 @@ def node(name,**props):
     nodes.append(dict(name=name,**props));return len(nodes)-1
 chassis=node('Chassis',mesh=pack('Cape Runner bodywork',body))
 nodes[chassis]['children']=[node('Headlamps',mesh=pack('Front lenses',front,1)),node('BrakeLamps',mesh=pack('Tail lenses',tail,2))]
+nodes[chassis]['children'].append(node('RearWiper',mesh=pack('Wiper arm and blade',wiper),translation=[-.261,1.384,1.745]))
 wheels=[]
 for s,k in ((-1,'L'),(1,'R')):
     w=Mesh();w.wheel((0,0,0),s); idx=pack('Stamped wheel '+k,w)

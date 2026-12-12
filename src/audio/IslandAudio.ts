@@ -9,6 +9,8 @@ const IDLE: AudioFrame = {
   boost: false,
   shore: 0.25,
   waterfall: 0,
+  rain: false,
+  offRoad: 0,
   paused: true,
 };
 

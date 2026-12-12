@@ -52,6 +52,9 @@ export class RoverDynamics {
   drifting = false
   braking = false
   grounded = false
+  offRoad = 0
+  acceleration = 0
+  lateralAcceleration = 0
   impact = 0
   needsRecovery = false
 
@@ -74,7 +77,10 @@ export class RoverDynamics {
   private stuckFor = 0
   private boostLock = false
 
-  constructor(protected readonly world: RAPIER.World) {
+  constructor(
+    protected readonly world: RAPIER.World,
+    private readonly roadEdge?: (x: number, z: number) => number,
+  ) {
     this.body = world.createRigidBody(RAPIER.RigidBodyDesc.dynamic().setCcdEnabled(true)
       .setCanSleep(false).setLinearDamping(0.025).setAngularDamping(2.4).setAdditionalSolverIterations(2))
     // A dense chassis and light cab keep mass low while the cab still hits obstacles.
@@ -95,6 +101,7 @@ export class RoverDynamics {
     this.wheelHeight.fill(WHEEL_RADIUS)
     this.priorWheelHeight.fill(WHEEL_RADIUS)
     this.wheelContact.fill(0)
+    this.offRoad = 0
     this.boosting = this.drifting = this.grounded = this.braking = false
     this.impact = this.overturnedFor = this.stuckFor = this.steerAngle = 0
     this.needsRecovery = false
@@ -110,11 +117,12 @@ export class RoverDynamics {
     this.velocity.set(0, 0, 0)
     this.beforeCollision.set(0, 0, 0)
     this.speed = 0
+    this.acceleration = this.lateralAcceleration = 0
     this.boosting = this.drifting = false
   }
 
   private springForces(dt: number, mass: number) {
-    let contacts = 0
+    let contacts = 0, loose = 0
     this.normal.set(0, 0, 0)
     for (let i = 0; i < WHEELS.length; i++) {
       const wheel = WHEELS[i]
@@ -130,10 +138,16 @@ export class RoverDynamics {
       this.wheelContact[i] = 0
       this.wheelHeight[i] = 0.32
       if (!hit || hit.normal.y < 0.43 || this.up.y < 0.4) continue
-      const length = hit.timeOfImpact
+      // The rendered asphalt and concrete shoulder sit just above the terrain collider.
+      const edge = this.roadEdge?.(this.mount.x, this.mount.z)
+      const shoulder = edge === undefined ? 0 : MathUtils.smoothstep(edge, -0.12, 0.25)
+      const dirt = edge === undefined ? 0 : MathUtils.smoothstep(edge, 0.8, 1.55)
+      const lift = edge === undefined ? 0 : (0.108 - 0.054 * shoulder) * (1 - dirt)
+      const length = hit.timeOfImpact - lift
       this.wheelHeight[i] = MathUtils.clamp(CENTRE_HEIGHT + MOUNT_Y - length + WHEEL_RADIUS, 0.32, 0.66)
       if (length > REST_LENGTH + 0.025) continue
       contacts++
+      loose += dirt
       this.wheelContact[i] = 1
       this.contactNormal.copy(hit.normal).normalize()
       this.normal.add(this.contactNormal)
@@ -143,13 +157,14 @@ export class RoverDynamics {
       this.body.applyImpulseAtPoint(this.force, this.mount, true)
     }
     this.grounded = contacts >= 2
+    this.offRoad = contacts ? loose / contacts : 0
     if (contacts) this.normal.normalize()
     else this.normal.copy(UP)
     return contacts
   }
 
   /** Call immediately before world.step(). */
-  step(dt: number, input: RoverInput) {
+  step(dt: number, input: RoverInput, wet = false) {
     this.lastPosition.copy(this.nextPosition)
     this.lastRotation.copy(this.nextRotation)
     this.priorWheelHeight.set(this.wheelHeight)
@@ -177,27 +192,37 @@ export class RoverDynamics {
     this.braking = input.handbrake || (brake > 0.05 && forwardSpeed >= -0.2) || (throttle > 0.05 && forwardSpeed < -0.7)
     this.drifting = this.grounded && input.handbrake && speed > 4 && (Math.abs(steering) > 0.15 || Math.abs(sideSpeed) > 1.7)
 
+    this.acceleration = this.lateralAcceleration = 0
     if (contacts) {
-      const grip = Math.min(1, contacts / 3)
+      const support = Math.min(1, contacts / 3)
+      const grip = (wet ? 0.72 : 1) * (1 - 0.43 * this.offRoad)
       const limit = this.boosting ? BOOST_TOP_SPEED : CRUISE_TOP_SPEED
       let drive = 0
       if (throttle && !brake) {
-        drive = forwardSpeed < -0.6 ? 16 * throttle :
-          (this.boosting ? 18 : 10.7) * throttle * MathUtils.clamp((limit - forwardSpeed) / 5.25, 0, 1)
+        drive = forwardSpeed < -0.6 ? 9.2 * throttle :
+          (this.boosting ? 16 : 8.6) * throttle * MathUtils.clamp((limit - forwardSpeed) / 5.25, 0, 1)
       }
       if (brake) {
-        drive = forwardSpeed > 0.45 ? -17 * brake :
+        drive = forwardSpeed > 0.45 ? -9.2 * brake :
           -6.5 * brake * MathUtils.clamp((7.5 + forwardSpeed) / 2.5, 0, 1)
       }
-      const coast = throttle || brake ? 0.08 : 1.30
-      const rolling = Math.sign(forwardSpeed) * Math.min(speed / dt, coast + 0.10 * speed + 0.0016 * speed * speed)
+      const coast = throttle || brake ? 0.08 : 0.91
+      const resistance = coast + speed * (0.055 + speed * 0.0026) + this.offRoad * (0.82 + 0.14 * speed)
+      const rolling = Math.sign(forwardSpeed) * Math.min(speed / dt, resistance)
       const handDrag = input.handbrake ? Math.sign(forwardSpeed) * Math.min(speed / dt, 5.1) : 0
-      const lateralGrip = input.handbrake && speed > 3 ? 2.2 : 9.5
-      const lateral = MathUtils.clamp(-sideSpeed * (1 - Math.exp(-lateralGrip * dt)) / dt, -18, 18)
-      this.force.copy(this.forward).multiplyScalar(drive - rolling - handDrag).addScaledVector(this.right, lateral)
-      this.body.applyImpulse(this.force.multiplyScalar(mass * dt * grip), true)
-      const yaw = MathUtils.clamp(forwardSpeed * Math.tan(this.steerAngle) / 2.85, -1.5, 1.5) * (this.drifting ? 1.16 : 1)
-      this.angular.addScaledVector(this.normal, (yaw - this.angular.dot(this.normal)) * (1 - Math.exp(-8.8 * dt)) * grip)
+      // Braking or accelerating hard leaves less tyre force available to corner.
+      const longitudinal = MathUtils.clamp(drive - handDrag, -9.2, this.boosting ? 16 : 8.6)
+      const load = Math.min(1, Math.abs(longitudinal) / 9.2)
+      const sideLimit = 11.5 * grip * Math.sqrt(1 - 0.68 * load * load)
+      const response = (input.handbrake && speed > 3 ? 2.2 : 9.5) * grip
+      const lateral = -sideSpeed * (1 - Math.exp(-response * dt)) / dt
+      this.acceleration = (longitudinal * grip - rolling) * support
+      this.lateralAcceleration = MathUtils.clamp(lateral, -sideLimit, sideLimit) * support
+      this.force.copy(this.forward).multiplyScalar(this.acceleration).addScaledVector(this.right, this.lateralAcceleration)
+      this.body.applyImpulse(this.force.multiplyScalar(mass * dt), true)
+      const yawLimit = this.drifting ? 1.7 : Math.min(1.5, (13 * grip + 3) / Math.max(1, speed))
+      const yaw = MathUtils.clamp(forwardSpeed * Math.tan(this.steerAngle) / 2.85, -yawLimit, yawLimit)
+      this.angular.addScaledVector(this.normal, (yaw - this.angular.dot(this.normal)) * (1 - Math.exp(-8.8 * dt)) * support)
       this.body.setAngvel(this.angular, true)
     }
     const stuck = this.grounded && (throttle > 0.65 || brake > 0.65) && !input.handbrake && speed < 0.46

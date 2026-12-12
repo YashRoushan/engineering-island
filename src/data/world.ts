@@ -39,5 +39,29 @@ export function shoreRadius(a:number){return 1+.046*Math.sin(3*a+.8)+.033*Math.s
 export function shoreRatio(x:number,z:number){return Math.hypot(x/115,z/89)/shoreRadius(Math.atan2(z/89,x/115));}
 export const COAST=Array.from({length:144},(_,i)=>{const a=i/144*Math.PI*2,r=shoreRadius(a);return p(115*Math.cos(a)*r,89*Math.sin(a)*r);});
 export function heightAt(x:number,z:number){const r=shoreRatio(x,z),h=2.5+2*Math.exp(-((x+57)**2/1200+(z+45)**2/800))+2.6*Math.exp(-((x-12)**2/950+(z+48)**2/900))+.65*Math.sin(x*.033)*Math.cos(z*.025);return h-Math.min(1,Math.max(0,(r-.9)/.12))*6;}
-export function nearestRoad(x:number,z:number){let best=Infinity,node:Point=ROADS[0].points[0],yaw=0;for(const r of ROADS)for(let i=1;i<r.points.length;i++){const a=r.points[i-1],b=r.points[i],dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz||1))),px=a.x+t*dx,pz=a.z+t*dz,d=(x-px)**2+(z-pz)**2;if(d<best){best=d;node={x:px,z:pz};yaw=Math.atan2(-dx,-dz);}}return{...node,yaw,distance:Math.sqrt(best)};}
+// Keep the closest centreline for recovery and the nearest asphalt edge for tyre contact.
+// At a junction the widest overlapping strip can extend beyond the closest centreline.
+export function nearestRoad(x: number, z: number) {
+  let best = Infinity, edge = Infinity, px = 0, pz = 0, dx = 0, dz = 0;
+  for (const road of ROADS) {
+    let distance = Infinity;
+    for (let i = 1; i < road.points.length; i++) {
+      const a = road.points[i - 1], b = road.points[i];
+      const vx = b.x - a.x, vz = b.z - a.z;
+      const t = Math.max(0, Math.min(1, ((x - a.x) * vx + (z - a.z) * vz) / (vx * vx + vz * vz || 1)));
+      const sx = a.x + t * vx, sz = a.z + t * vz;
+      const squared = (x - sx) ** 2 + (z - sz) ** 2;
+      distance = Math.min(distance, squared);
+      if (squared < best) {
+        best = squared;
+        px = sx;
+        pz = sz;
+        dx = vx;
+        dz = vz;
+      }
+    }
+    edge = Math.min(edge, Math.sqrt(distance) - road.width / 2);
+  }
+  return { x: px, z: pz, yaw: Math.atan2(-dx, -dz), distance: Math.sqrt(best), edge };
+}
 export function zoneAt(x:number,z:number){let best:Location|undefined,min=Infinity;for(const l of LOCATIONS){const d=Math.hypot(l.spawn.x-x,l.spawn.z-z);if(d<l.radius&&d<min){min=d;best=l;}}return best;}

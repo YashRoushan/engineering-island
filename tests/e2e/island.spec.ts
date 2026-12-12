@@ -23,13 +23,11 @@ function menu(page: Page) {
 }
 const modal = (p: Page) => p.getByRole('dialog');
 async function telemetry(page: Page) {
-  return page
-    .locator('.diagnostics')
-    .evaluate((el) => ({
-      x: Number(el.getAttribute('data-x')),
-      z: Number(el.getAttribute('data-z')),
-      yaw: Number(el.getAttribute('data-yaw')),
-    }));
+  return page.locator('.diagnostics').evaluate((el) => ({
+    x: Number(el.getAttribute('data-x')),
+    z: Number(el.getAttribute('data-z')),
+    yaw: Number(el.getAttribute('data-yaw')),
+  }));
 }
 test('landing, real cover and JavaScript-free recruiter portfolio', async ({ page, browser, baseURL }) => {
   const heavy: string[] = [];
@@ -68,6 +66,12 @@ test('landing, real cover and JavaScript-free recruiter portfolio', async ({ pag
 test('rover physics, map, portfolio, experiments, settings and circuit', async ({ page }) => {
   const problems: string[] = [];
   page.on('pageerror', (e) => problems.push(e.message));
+  // WebGL can drop a mesh after a failed shader compile without a page error.
+  page.on('console', (message) => {
+    const detail = message.text();
+    if (/Shader Error|GL_INVALID|Framebuffer is incomplete/i.test(detail))
+      problems.push(detail.slice(0, 500));
+  });
   page.on('response', (r) => {
     if (
       r.status() >= 400 &&
@@ -134,7 +138,7 @@ test('rover physics, map, portfolio, experiments, settings and circuit', async (
     .click();
   await modal(page).getByLabel('Time of day').selectOption('night');
   await modal(page).getByLabel('Weather').selectOption('rain');
-  await modal(page).getByLabel('Graphics quality').selectOption('low');
+  await modal(page).getByLabel('Graphics quality').selectOption('medium');
   await modal(page).getByLabel('Speed units').selectOption('mph');
   await modal(page).getByRole('button', { name: 'Resume driving' }).click();
   await expect(page.locator('#units')).toHaveText('mph');

@@ -65,16 +65,16 @@ export class FollowCamera {
       this.pitch *= Math.exp(-dt * 2);
     }
     const angle = this.heading + this.manual + (mode === 'cinematic' ? 0.62 : 0),
-      far = mode === 'overview' ? 22 : mode === 'cinematic' ? 16 : 12.4;
+      far = mode === 'overview' ? 22 : mode === 'cinematic' ? 16 : 11.6;
     this.focus.copy(pos);
-    this.focus.y += 1.3;
+    this.focus.y += 1.48;
     this.focus.x -= Math.sin(yaw) * Math.min(5.4, Math.abs(speed) * 0.11 + 2.3);
     this.focus.z -= Math.cos(yaw) * Math.min(5.4, Math.abs(speed) * 0.11 + 2.3);
     this.anchor.lerp(this.focus, 1 - Math.exp(-dt * 10));
     this.desired
       .set(
         Math.sin(angle) * (far + Math.abs(speed) * 0.13),
-        (mode === 'overview' ? 17 : mode === 'cinematic' ? 6.5 : 3.8) + this.pitch + Math.abs(speed) * 0.04,
+        (mode === 'overview' ? 17 : mode === 'cinematic' ? 6.5 : 2.84) + this.pitch + Math.abs(speed) * 0.04,
         Math.cos(angle) * (far + Math.abs(speed) * 0.13),
       )
       .add(this.anchor);

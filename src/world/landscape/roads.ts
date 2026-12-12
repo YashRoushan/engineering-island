@@ -7,6 +7,7 @@ import {
   RACE_GATES,
   SITES,
   LOCATIONS,
+  locationFor,
   heightAt,
   type Point,
   type Road,
@@ -14,6 +15,7 @@ import {
 } from '../../data/world';
 import { ArtBatch, Surface, type V3 } from './art';
 import { bench, lamp } from './props';
+import type { Ground } from './Ground';
 import { nearBillboard } from '../../data/billboards';
 
 type Frame = { x: number; z: number; dx: number; dz: number; nx: number; nz: number; yaw: number };
@@ -236,7 +238,15 @@ function trackExtras(a: ArtBatch, s: Surface, solids: Solid[]) {
     }
   });
 }
-export function buildRoads(root: THREE.Group, a: ArtBatch, glow: ArtBatch, solids: Solid[]) {
+export function buildRoads(
+  root: THREE.Group,
+  a: ArtBatch,
+  glow: ArtBatch,
+  solids: Solid[],
+  groundArt: Ground,
+) {
+  const coords: number[] = [];
+  const plaza = locationFor('plaza').spawn;
   const surfaces = new Surface(),
     edge = new Surface(),
     paint = new Surface();
@@ -261,9 +271,11 @@ export function buildRoads(root: THREE.Group, a: ArtBatch, glow: ArtBatch, solid
         -w - (track ? 0.69 : 1.38),
         w + (track ? 0.69 : 1.38),
         0.052 + ri * 0.0004,
-        track ? '#ad9e80' : '#bdb99b',
+        track ? '#a89b82' : '#a5a49b',
       );
-      strip(surfaces, f, g, -w, w, lift, track ? '#4f5860' : r.id === 'coastal' ? '#59646a' : '#606b6b');
+      strip(surfaces, f, g, -w, w, lift, track ? '#404653' : r.id === 'coastal' ? '#494f57' : '#535961');
+      // Match the six vertices emitted by Surface.quad. The longitudinal coordinate follows the bend.
+      coords.push(-1, length, -1, length + d, 1, length + d, -1, length, 1, length + d, 1, length);
       if (!intersection) {
         if (track) {
           for (const side of [-1, 1]) {
@@ -282,8 +294,40 @@ export function buildRoads(root: THREE.Group, a: ArtBatch, glow: ArtBatch, solid
         } else {
           for (const side of [-1, 1]) {
             const l = side * (w - 0.23),
-              q = l + side * 0.075;
-            strip(paint, f, g, Math.min(l, q), Math.max(l, q), lift + 0.018, '#bfbda4');
+              q = l + side * 0.102;
+            strip(paint, f, g, Math.min(l, q), Math.max(l, q), lift + 0.018, '#deddd0');
+            // Concrete kerb stones have slightly darker joints between slabs.
+            const inner = side * (w + 0.02),
+              outer = side * (w + 0.22);
+            strip(
+              edge,
+              f,
+              g,
+              Math.min(inner, outer),
+              Math.max(inner, outer),
+              lift + 0.035,
+              i % 3 ? '#bab8ab' : '#b4b3ab',
+            );
+            const joint = (lat: number, step: number) => ground(f, side * (w + lat), step, lift + 0.046);
+            edge.quad(joint(0.02, 0), joint(1.34, 0), joint(1.34, 0.027), joint(0.02, 0.027), '#726f67');
+            if (i % 11 === 3 && !nearOtherRoad(f.x, f.z, r.id, 3)) {
+              const cover = (lat: number, step: number) => ground(f, side * (w - lat), step, lift + 0.031);
+              paint.quad(
+                cover(0.015, 0.1),
+                cover(0.015, 0.74),
+                cover(0.32, 0.74),
+                cover(0.32, 0.1),
+                '#3c4345',
+              );
+              for (let slot = 0.16; slot < 0.73; slot += 0.085)
+                paint.quad(
+                  cover(0.055, slot),
+                  cover(0.055, slot + 0.033),
+                  cover(0.28, slot + 0.033),
+                  cover(0.28, slot),
+                  '#1a2428',
+                );
+            }
           }
           if (line <= 0) {
             const stop = Math.min(1.55, d * 0.8),
@@ -293,7 +337,7 @@ export function buildRoads(root: THREE.Group, a: ArtBatch, glow: ArtBatch, solid
               ground(f, -ww, stop, lift + 0.023),
               ground(f, ww, stop, lift + 0.023),
               ground(f, ww, 0.12, lift + 0.023),
-              r.id === 'coastal' ? '#d2b77d' : '#c4c4af',
+              r.id === 'coastal' ? '#e7ad46' : '#e1b45c',
             );
             line = 5.1;
           }
@@ -308,8 +352,14 @@ export function buildRoads(root: THREE.Group, a: ArtBatch, glow: ArtBatch, solid
       ) {
         const side = Math.floor(length / 15) % 2 ? 1 : -1;
         const [x, y, z] = ground(g, side * (w + 0.87), 0, 0.03);
-        if (!onSite(x, z, 1.35) && !nearOtherRoad(x, z, r.id, 1) && !nearBillboard(x, z, 2.5, 16)) {
+        if (
+          !onSite(x, z, 1.35) &&
+          !nearOtherRoad(x, z, r.id, 1) &&
+          !nearBillboard(x, z, 2.5, 16) &&
+          Math.hypot(x - plaza.x, z - plaza.z) > 14
+        ) {
           lamp(a, glow, x, y, z, g.yaw - (side * Math.PI) / 2);
+          groundArt.lamp(x - side * g.nx * 1.4, z - side * g.nz * 1.4);
           solid(solids, x, y + 1.25, z, 0.24, 2.5, 0.24);
           if (Math.floor(length / 15) % 3 === 0) {
             const [bx, by, bz] = ground(g, side * (w + 1.59), 2.55, 0.02);
@@ -346,7 +396,9 @@ export function buildRoads(root: THREE.Group, a: ArtBatch, glow: ArtBatch, solid
   trackExtras(a, paint, solids);
   bridge(a, glow, solids);
   root.add(tunnel(a, glow, solids));
-  edge.mesh(root, 'Kerbs, pavements and circuit shoulders');
-  surfaces.mesh(root, 'Island road network');
-  paint.mesh(root, 'Lane markings, crossings, racing kerbs');
+  const asphalt = surfaces.mesh(root, 'Island road network');
+  asphalt?.geometry.setAttribute('roadCoord', new THREE.Float32BufferAttribute(coords, 2));
+  groundArt.finish(asphalt, 'asphalt');
+  groundArt.finish(edge.mesh(root, 'Kerbs, pavements and circuit shoulders'), 'pavement');
+  groundArt.finish(paint.mesh(root, 'Lane markings, crossings, racing kerbs'), 'paint');
 }

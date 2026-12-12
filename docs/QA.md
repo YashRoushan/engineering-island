@@ -2,11 +2,13 @@
 
 ## Production build
 
-The static production build, TypeScript checks, ESLint, 23 Vitest cases and eight Playwright scenarios passed. The browser scenarios ran against the built site at `/engineering-island/`. The conventional portfolio was also opened in a fresh context with JavaScript disabled.
+The static production build, TypeScript checks, ESLint, 24 Vitest cases and eight Playwright scenarios passed. The browser scenarios ran against the built site at `/engineering-island/`. The conventional portfolio was also opened in a fresh context with JavaScript disabled.
 
 | Area | Verified behaviour |
 | --- | --- |
 | Vehicle | Four-wheel suspension settles. Acceleration, steering, reverse, braking, boost, drift, solid collisions and recovery are covered by the Rapier tests. Browser tests drove the production rover with keyboard, touch and simulated standard gamepad input. |
+| Road surfaces | A flat-ground braking test from 54 km/h to below 1.62 km/h measured 10.7 m on dry asphalt, 14.3 m on wet asphalt, 13.0 m on dry grass and 15.8 m on wet grass. Tests check the relative distances, the inside wheel’s tighter steering angle and the rear wiper’s response to rain and reduced motion. |
+| Lighting and weather | The driving scenario monitors shader errors and invalid graphics calls. Visual checks covered daylight, morning, sunset, night, cloud, fog and rain, including puddle reflections at Welcome Plaza and Contact Harbour. |
 | Wayfinding | Checks cover all 21 signed exits, both faces of each board, road clearance and all eight destinations. The browser reads the junction list and taps a billboard on the phone map. |
 | Sound | A fresh visit starts the audio context on entry. Muting persists after a reload, and restoring defaults re-enables audio. |
 | Navigation | All eight fast-travel spawns landed on navigable ground. Each destination opened an exhibit, and all eight discoveries appeared in the field log. Project galleries, previous/next navigation, map controls and modal dismissal worked. |
@@ -19,14 +21,14 @@ The three linked project demos, their three public repositories, the public rés
 
 ## Measured rendering performance
 
-Chromium 143 used ANGLE’s **SwiftShader software renderer**. The original launch benchmark sampled 60 animation frames at Welcome Plaza after a three-second warm-up. The scene used each device profile’s default graphics and adaptive resolution.
+Chromium 143 used ANGLE’s **SwiftShader software renderer**. The benchmark sampled 60 animation frames at Welcome Plaza after a three-second warm-up. The scene used each device profile’s default graphics and adaptive resolution.
 
 | Viewport | Mean FPS | Median frame | 95th-percentile frame | Draw calls at sample end |
 | --- | ---: | ---: | ---: | ---: |
-| Desktop, 1440 × 900 | 5.2 | 183.3 ms | 433.3 ms | 45 |
-| Touch, 390 × 844 | 16.0 | 50.0 ms | 131.1 ms | 33 |
+| Desktop, 1440 × 900 | 4.5 | 199.9 ms | 466.6 ms | 53 |
+| Touch, 390 × 844 | 16.2 | 50.0 ms | 133.4 ms | 49 |
 
-These software-rendered measurements fell below the 60 FPS desktop and 30 FPS mobile targets. Hardware-accelerated desktop systems, physical phones and physical gamepads still need device testing. The production build estimates roughly 8 KB gzip for the entry script, 147 KB for Three.js and 830 KB for Rapier. The game and physics load after the visitor enters the island. [Raw measurements](performance.json)
+For comparison, a run of the previous release on the same host averaged 5.6 FPS for desktop and 16.7 FPS for touch. The new scene adds detail and shader work, with the larger cost on desktop. These short software-rendered measurements fell below the 60 FPS desktop and 30 FPS mobile targets. Hardware-accelerated desktop systems, physical phones and physical gamepads still need device testing. The production build estimates roughly 8.5 KB gzip for the entry script, 148 KB for Three.js and 830 KB for Rapier. The game and physics load after the visitor enters the island. [Raw measurements](performance.json)
 
 To reproduce the sample, run `npm ci`, `npm run build`, `npx playwright install chromium`, then `node scripts/benchmark.mjs docs/performance.json`. The script intentionally selects a software renderer. To capture screenshots while running the browser suite, set `ISLAND_SCREENSHOTS` to an output directory.
 
@@ -36,6 +38,7 @@ To reproduce the sample, run `npm ci`, `npm run build`, `npx playwright install 
 | --- | --- |
 | [Island overview](screenshots/overview.webp) | [Mobile opening screen](screenshots/mobile-overview.webp) |
 | [Driving from Welcome Plaza](screenshots/driving.webp) | [Driving with touch controls](screenshots/mobile-driving.webp) |
+| [Welcome Plaza in rain](screenshots/rain.webp) | |
 | [Island map](screenshots/map.webp) | |
 | [Stock Portfolio Tracker exhibit](screenshots/project.webp) | |
 | [Interactive harbour network](screenshots/experiment.webp) | |

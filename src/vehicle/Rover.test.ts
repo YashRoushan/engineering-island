@@ -10,11 +10,11 @@ const neutral: RoverInput = {throttle: 0, brake: 0, steer: 0, handbrake: false, 
 const dt = 1 / 60
 let world: RAPIER.World
 let car: RoverDynamics
-function drive(frames: number, controls: Partial<RoverInput> = {}) {
+function drive(frames: number, controls: Partial<RoverInput> = {}, wet = false) {
   const input = {...neutral, ...controls}
   let strongest = 0
   for (let n = 0; n < frames; n++) {
-    car.step(dt, input)
+    car.step(dt, input, wet)
     world.step()
     car.afterStep(dt)
     strongest = Math.max(strongest, car.impact)
@@ -53,6 +53,30 @@ describe('four-wheel Rapier vehicle', () => {
     drive(200, {brake: 1})
     expect(car.speed).toBeLessThan(-3)
   })
+  it('uses tyre contact to lengthen braking on wet asphalt and grass', () => {
+    let edge = -3
+    car.dispose()
+    car = new RoverDynamics(world, () => edge)
+    function stoppingDistance(wet: boolean, verge: boolean) {
+      edge = verge ? 3 : -3
+      car.reset({ x: 0, y: verge ? 0 : .108, z: 0, yaw: 0 })
+      drive(60)
+      expect(car.offRoad).toBe(verge ? 1 : 0)
+      car.body.setLinvel({x: 0, y: 0, z: -15}, true)
+      for (let frame = 0; frame < 240; frame++) {
+        drive(1, { brake: 1 }, wet)
+        if (car.speed < .45) break
+      }
+      expect(car.speed).toBeLessThan(.45)
+      return -car.position.z
+    }
+    const dry = stoppingDistance(false, false)
+    const wet = stoppingDistance(true, false)
+    const grass = stoppingDistance(false, true)
+    expect(wet).toBeGreaterThan(dry * 1.15)
+    expect(grass).toBeGreaterThan(dry * 1.08)
+    expect(stoppingDistance(true, true)).toBeGreaterThan(grass)
+  })
   it('consumes boost and detects controlled handbrake drifts', () => {
     drive(110, {throttle: 1, boost: true})
     expect(car.boosting).toBe(true)
@@ -81,7 +105,7 @@ describe('four-wheel Rapier vehicle', () => {
     drive(2)
     expect(car.needsRecovery).toBe(true)
   })
-  it('parses the shipping GLB and articulates the named wheel and lamp nodes', async () => {
+  it('parses the shipping GLB, turns the wheels and parks the rear wiper outside rain', async () => {
     const buffer = new Uint8Array(await readFile(new URL('../../public/models/rover.glb', import.meta.url)))
     const gltf = await new GLTFLoader().parseAsync(buffer.buffer, '')
     vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockResolvedValueOnce(gltf)
@@ -93,7 +117,18 @@ describe('four-wheel Rapier vehicle', () => {
     rover.render(.7, dt, true)
     expect(rover.object.getObjectByName('WheelFL')?.rotation.x).not.toBe(0)
     expect(rover.object.getObjectByName('WheelFL')?.rotation.y).toBeLessThan(0)
+    const inner = rover.object.getObjectByName('WheelFR')!.rotation.y
+    const outer = rover.object.getObjectByName('WheelFL')!.rotation.y
+    expect(Math.abs(inner)).toBeGreaterThan(Math.abs(outer))
     expect(rover.object.getObjectByName('BrakeLamps')).toBeDefined()
+    const wiper = rover.object.getObjectByName('RearWiper')!
+    expect(wiper.rotation.z).toBe(0)
+    rover.render(1, .1, true, false, true)
+    expect(wiper.rotation.z).toBeLessThan(0)
+    rover.render(1, .1, true, true, true)
+    expect(wiper.rotation.z).toBe(0)
+    rover.render(1, .1, false, false, false)
+    expect(wiper.rotation.z).toBe(0)
     expect(scene.children).toContain(rover.object)
     rover.dispose()
     expect(scene.children).toHaveLength(0)

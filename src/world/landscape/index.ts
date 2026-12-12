@@ -3,6 +3,9 @@ import { BRIDGE, TUNNEL, LAKE, COLLECTIBLES, heightAt, shoreRatio, type Solid } 
 import { ArtBatch, Surface, pick, seeded } from './art';
 import { bench, birch, buoy, grass, gulls, shrub, spruce, turbine } from './props';
 import { buildRoads, eligiblePlant, onSite } from './roads';
+import { meadow } from './meadow';
+import { Ground } from './Ground';
+import type { SkyUniforms } from '../../game/Sky';
 import { buildLand, lakeAndFalls, ocean, SEA_LEVEL, shoreRocks } from './terrain';
 const turbines = [
   [-58, -66],
@@ -118,7 +121,8 @@ function coastalWalk(a: ArtBatch, root: THREE.Group, solids: Solid[]) {
   a.box('#937d61', 23.2, heightAt(23.2, 48.87) + 0.86, 48.87, 4.93, 0.13, 0.12);
   bench(a, 19.4, heightAt(19.4, 47.8), 47.8, -0.2);
 }
-export function createLandscape(scene: THREE.Scene) {
+export function createLandscape(scene: THREE.Scene, sky: SkyUniforms) {
+  const ground = new Ground(sky);
   const root = new THREE.Group();
   root.name = 'Landscape';
   scene.add(root);
@@ -133,11 +137,12 @@ export function createLandscape(scene: THREE.Scene) {
     });
   const a = new ArtBatch(root, mat),
     glow = new ArtBatch(root, lights, false);
-  buildLand(root, rng);
-  const waves = ocean(root);
+  ground.finish(buildLand(root, rng), 'turf');
+  ocean(root, sky);
   shoreRocks(a, rng);
-  buildRoads(root, a, glow, solids);
+  buildRoads(root, a, glow, solids, ground);
   woodland(a, solids, rng);
+  const showNearbyGrass = meadow(root, sky);
   coastalWalk(a, root, solids);
   for (const [x, z] of [
     [-72, 64],
@@ -179,8 +184,9 @@ export function createLandscape(scene: THREE.Scene) {
   glow.flush();
   return {
     solids,
+    ground,
+    showNearbyGrass,
     update(t: number, dt: number, night: number, wind: number) {
-      waves(t, night);
       falls(t);
       rotors.forEach((ra, i) => {
         ra.rotation.z += dt * (0.38 + Math.min(1, Math.max(0, wind)) * 1.02 + i * 0.05);
@@ -193,6 +199,7 @@ export function createLandscape(scene: THREE.Scene) {
     },
     dispose() {
       scene.remove(root);
+      ground.dispose();
       const gs = new Set<THREE.BufferGeometry>(),
         ms = new Set<THREE.Material>();
       root.traverse((o) => {

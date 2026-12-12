@@ -15,6 +15,8 @@ import type { Block, Hinge, Motion } from './geometry';
 import { aiLab, career, education, network, plaza } from './civic';
 import { chatbot, chess, exchange, market, planning } from './projects';
 import { circuit, harbour, quay } from './waterfront';
+import type { SkyUniforms } from '../../game/Sky';
+import { glazing } from '../glazing';
 import { buildBillboards } from './billboards';
 const builders: Record<string, (m: Model, b: Block, h: Hinge) => void> = {
   plaza,
@@ -30,11 +32,12 @@ const builders: Record<string, (m: Model, b: Block, h: Hinge) => void> = {
   race: circuit,
   harbour,
 };
-export function createArchitecture(scene: Scene) {
+export function createArchitecture(scene: Scene, sky: SkyUniforms) {
   const root = new Group();
   root.name = 'Architecture';
   const materials = new Materials(),
     solids: Solid[] = [];
+  glazing(materials.windows, sky);
   const motions: { object: Group; kind: Motion; x: number; y: number; phase: number }[] = [],
     beams: Mesh[] = [];
   const beamMat = new MeshBasicMaterial({

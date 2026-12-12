@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { heightAt, shoreRadius, LAKE, WATERFALL } from '../../data/world';
+import type { SkyUniforms } from '../../game/Sky';
 import { ArtBatch, Surface, clamp, pick, type V3 } from './art';
 export const SEA_LEVEL = -1.35;
 const TAU = 2 * Math.PI;
-const greens = ['#829864', '#869c68', '#8a9f6b', '#8ea36e', '#92a671', '#96a972', '#9aaa73', '#9eac75'];
+const greens = ['#66834f', '#708f54', '#779657', '#7c9a59', '#859f5c', '#8ba25b', '#92a461', '#98a969'];
 const turf = ['#a3a375', '#a3a17a', '#9ea279', '#b3ad80'];
 const sand = ['#d0b886', '#d7c394', '#cbb385', '#dbc89c', '#c5af83'];
 const granite = ['#7c857a', '#8f9482', '#808a82', '#9a9a85', '#959581'];
@@ -48,22 +49,21 @@ export function buildLand(scene: THREE.Group, rng: () => number) {
     }
     before = points;
   }
-  surf.mesh(scene, 'Island grassland, granite cliffs and shingle');
+  return surf.mesh(scene, 'Island grassland, granite cliffs and shingle');
 }
 
-export function ocean(scene: THREE.Group) {
+export function ocean(scene: THREE.Group, sky: SkyUniforms) {
   const u = THREE.UniformsUtils.merge([
     THREE.UniformsLib.fog,
     {
-      uTime: { value: 0 },
-      uNight: { value: 0 },
-      deep: { value: new THREE.Color('#286978') },
-      mid: { value: new THREE.Color('#438a93') },
+      deep: { value: new THREE.Color('#164e63') },
+      mid: { value: new THREE.Color('#237784') },
       shelf: { value: new THREE.Color('#75aca4') },
       foam: { value: new THREE.Color('#cfdfc4') },
       dark: { value: new THREE.Color('#213b53') },
     },
   ]);
+  Object.assign(u, sky);
   const m = new THREE.ShaderMaterial({
     fog: true,
     uniforms: u,
@@ -75,7 +75,9 @@ export function ocean(scene: THREE.Group) {
  #include <fog_vertex>
  }`,
     fragmentShader: `
- uniform float uTime,uNight;
+ uniform float uTime,uNight,uClouds,uRain,uDusk,uMist;
+ uniform sampler2D uNoise;
+ uniform vec3 uSun,uHorizon,uZenith;
  uniform vec3 deep,mid,shelf,foam,dark;
  varying vec2 coastXZ;
  #include <fog_pars_fragment>
@@ -93,21 +95,36 @@ export function ocean(scene: THREE.Group) {
  float glint=smoothstep(.89,1.,wave)*smoothstep(.32,.56,mask);
  float detail=1.-smoothstep(.08,.45,fwidth(p.y));
  water=mix(water,foam,.61*surf+detail*.22*glint);
- water=mix(water,dark,.68*uNight);gl_FragColor=vec4(water,1.);
+ vec2 chop = texture2D(uNoise,p*vec2(.027,.061)+uTime*vec2(.013,-.027)).rb-.5;
+ vec2 ripples = texture2D(uNoise,p*vec2(.083,.22)-uTime*vec2(.01,.057)).br-.5;
+ vec2 slope = (chop*.33 + ripples*.14)*(1.+uRain*.9);
+ vec3 normal = normalize(vec3(slope.x,1.,slope.y));
+ vec3 eye = normalize(cameraPosition - vec3(p.x, -1.35, p.y));
+ vec3 reflection = reflect(-eye,normal);
+ float fresnel = .09+.73*pow(1.-clamp(dot(normal,eye),0.,1.),4.);
+ vec3 clouds = mix(uHorizon,uZenith,smoothstep(0.,.46,reflection.y));
+ float sun = max(0.,dot(reflection,uSun));
+ vec3 path = mix(vec3(1.,.90,.69),vec3(1.,.42,.19),uDusk);
+ path = mix(path,vec3(.22,.44,.66),uNight);
+ water = mix(water*(.94+.36*chop.x-.26*uClouds),dark*.48,.94*uNight);
+ water = mix(water,clouds*.69,fresnel);
+ water += path*(.49*pow(sun,70.)+3.7*pow(sun,670.))*(1.-uClouds);
+ gl_FragColor=vec4(water,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
- #include <fog_fragment>
+ #ifdef USE_FOG
+   float seaFog = smoothstep(fogNear,fogFar,vFogDepth);
+   gl_FragColor.rgb = mix(gl_FragColor.rgb,fogColor,seaFog * mix(.42,1.,uMist));
+ #endif
  }`,
   });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3800, 3800), m);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(7800, 7800), m);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = SEA_LEVEL;
   mesh.name = 'Atlantic Ocean';
+  mesh.renderOrder = 3;
   scene.add(mesh);
-  return (t: number, night: number) => {
-    u.uTime!.value = t;
-    u.uNight!.value = night;
-  };
+  mesh.layers.set(1);
 }
 
 export function shoreRocks(a: ArtBatch, r: () => number) {

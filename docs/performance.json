@@ -9,15 +9,15 @@
       ],
       "hasTouch": false,
       "frames": 60,
-      "elapsedMs": 11619,
-      "meanFps": 5.2,
-      "medianFrameMs": 183.3,
-      "p95FrameMs": 433.3,
+      "elapsedMs": 13431,
+      "meanFps": 4.5,
+      "medianFrameMs": 199.9,
+      "p95FrameMs": 466.6,
       "renderBuffer": [
         806,
         504
       ],
-      "drawCalls": "45 draw calls",
+      "drawCalls": "53 draw calls",
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
     },
     {
@@ -27,15 +27,15 @@
       ],
       "hasTouch": true,
       "frames": 60,
-      "elapsedMs": 3748,
-      "meanFps": 16,
+      "elapsedMs": 3701,
+      "meanFps": 16.2,
       "medianFrameMs": 50,
-      "p95FrameMs": 131.1,
+      "p95FrameMs": 133.4,
       "renderBuffer": [
         238,
         516
       ],
-      "drawCalls": "33 draw calls",
+      "drawCalls": "49 draw calls",
       "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
     }
   ]
