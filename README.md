@@ -19,7 +19,7 @@ An Atlantic-inspired driving portfolio for Yash Roushan, a software engineer in 
 | Beacon Circuit | Timed laps, ordered checkpoints, local records and the personal-best ghost |
 | Contact Harbour | Lighthouse, public résumé and contact links |
 
-Seven two-sided roadside billboards guide drivers through junctions. Gold sign icons appear on both maps. Select a billboard on the full map to see its three exits and the roads they follow. Use the atlas to travel to any district. Fifteen achievements and five survey markers track exploration. Settings, discoveries and racing records stay in the current browser. The game synthesises its engine, tyres, horn, music and coastal ambience with the Web Audio API.
+Career Avenue has five work experience plaques, one for each employer. Open the career timeline to explore all six roles. The island map shows the rover and all eight districts. Choose a district below the map to travel to it. Fifteen achievements and five survey markers track exploration. Settings, discoveries and racing records stay in the current browser. The game synthesises its engine, tyres, horn, music and coastal ambience with the Web Audio API.
 
 ## Driving in changing weather
 
@@ -27,7 +27,7 @@ In **Menu → Settings**, set **Weather** to **Rain** or **Fog** to switch on th
 
 The suspension samples the surface under each tyre. Braking on wet asphalt takes more distance, and cutting onto grass reduces cornering grip. The body leans into the suspension as you brake or turn. Engine pitch drops on a gear change, and the tyres sound different on wet roads and loose ground.
 
-![Road reflections and the junction signs in rain](docs/screenshots/rain.webp)
+![Wet pavement at Welcome Plaza](docs/screenshots/rain.webp)
 
 ## Local development
 

@@ -16,7 +16,6 @@ import {
 import { ArtBatch, Surface, type V3 } from './art';
 import { bench, lamp } from './props';
 import type { Ground } from './Ground';
-import { nearBillboard } from '../../data/billboards';
 
 type Frame = { x: number; z: number; dx: number; dz: number; nx: number; nz: number; yaw: number };
 function frame(points: Point[], i: number, closed = false): Frame {
@@ -64,8 +63,7 @@ export function onSite(x: number, z: number, extra: number) {
   });
 }
 export function eligiblePlant(x: number, z: number, margin: number) {
-  if (onSite(x, z, margin + 1.5) || nearOtherRoad(x, z, '', margin + 1.7) || nearBillboard(x, z, margin + 2))
-    return false;
+  if (onSite(x, z, margin + 1.5) || nearOtherRoad(x, z, '', margin + 1.7)) return false;
   return !LOCATIONS.some((s) => Math.hypot(x - s.spawn.x, z - s.spawn.z) < 6 + margin);
 }
 function cross(s: Surface, f: Frame, w: number, roadLevel: number) {
@@ -355,7 +353,6 @@ export function buildRoads(
         if (
           !onSite(x, z, 1.35) &&
           !nearOtherRoad(x, z, r.id, 1) &&
-          !nearBillboard(x, z, 2.5, 16) &&
           Math.hypot(x - plaza.x, z - plaza.z) > 14
         ) {
           lamp(a, glow, x, y, z, g.yaw - (side * Math.PI) / 2);
@@ -363,8 +360,7 @@ export function buildRoads(
           solid(solids, x, y + 1.25, z, 0.24, 2.5, 0.24);
           if (Math.floor(length / 15) % 3 === 0) {
             const [bx, by, bz] = ground(g, side * (w + 1.59), 2.55, 0.02);
-            if (!onSite(bx, bz, 1.1) && !nearBillboard(bx, bz, 1.8))
-              bench(a, bx, by, bz, g.yaw + (side * Math.PI) / 2);
+            if (!onSite(bx, bz, 1.1)) bench(a, bx, by, bz, g.yaw + (side * Math.PI) / 2);
           }
           street = 19 + (ri % 4);
         }

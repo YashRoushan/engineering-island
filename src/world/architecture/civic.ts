@@ -61,8 +61,6 @@ export function plaza(m: Model, b: Block) {
   }
   m.rod([px - 0.26, 1.05, pz], [px + 0.28, 2.33, pz], 0.12, '#52867c');
   b(px, 0.98, pz, 1.57, 1.85, 1.28);
-  m.box(-4.62, 0.99, 3.37, 0.15, 1.55, 0.2, wood);
-  sign(m, 'Island directory', -4.62, 1.63, 3.46, 2.02, 0.67, 'green', 'Engineering Island');
   bench(m, 2.37, 3.56);
   planter(m, -3.05, 2.93);
   planter(m, 1.88, 2.94);
@@ -228,25 +226,26 @@ export function career(m: Model, b: Block) {
   for (const xx of [-3.58, -2.13, 1.08, 2.48]) win(m, xx, 2.0, 0.04, 0.82, 1.33, '#6b816e');
   door(m, -0.55, 0.06, 1.08, 2.05, '#45665a');
   awning(m, -0.55, 2.9, 0.1, 2.1, 0.92, '#587564', '#769184', 5);
-  sign(m, 'Career Avenue', -0.71, 3.47, 0.23, 4.5, 0.65, 'cream', 'Field history');
+  sign(m, 'Career Avenue', -0.71, 3.47, 0.23, 4.5, 0.65, 'cream', 'Work experience');
   sideWins(m, 3.14, 1.98, -1.84, 3.72, 2, 1);
   step(m, -0.55, 0.73, 1.69);
-  const names = [
-    ['Dalhousie', 'Computing'],
-    ['Helpdesk', 'Support'],
-    ['Irving Oil', 'Networking'],
-    ['Systems', 'Analysis'],
-    ['AI evaluation', 'Models'],
+  // One plaque per employer, with both Irving Oil roles on the same plaque.
+  const employers = [
+    ['Dresma', 'Data analysis'],
+    ['Dalhousie', 'IT helpdesk'],
+    ['Empovation', 'Backend dev'],
+    ['Irving Oil', 'Networks & systems'],
+    ['Outlier AI', 'AI evaluation'],
   ];
-  for (let i = 0; i < 5; i++) {
+  for (const [i, [employer, work]] of employers.entries()) {
     const x = -4.47 + 2.21 * i,
-      h = 1.4 + (i % 2) * 0.24,
+      h = 1.5 + (i % 2) * 0.2,
       z = 2.84 + (i % 2) * 0.34;
     m.box(x, 0.35, z, 1.66, 0.28, 0.63, stone);
     m.box(x, 0.77, z, 0.78, 1.1, 0.27, i % 2 ? wood : mint);
-    sign(m, names[i][0], x, h, z, 1.61, 0.7, i % 2 ? 'copper' : 'green', names[i][1]);
-    m.ellipsoid(x, h + 0.47, z, [0.11, 0.13, 0.11], brass);
-    b(x, 0.82, z, 1.34, 1.45, 0.45);
+    sign(m, employer, x, h, z + 0.21, 1.89, 0.82, i % 2 ? 'copper' : 'green', work);
+    m.ellipsoid(x, h + 0.54, z + 0.21, [0.11, 0.13, 0.11], brass);
+    b(x, 0.96, z, 1.76, 1.88, 0.63);
   }
   planter(m, -4.64, 0.9, 0.87);
   planter(m, 4.6, 0.84, 0.87);

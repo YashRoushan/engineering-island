@@ -5,9 +5,8 @@ import { lapTime } from './game/Race';
 import { IslandAudio } from './audio/IslandAudio';
 import { badges, islandStore, onBadge, setSetting } from './core/storage';
 import { LOCATIONS, RACE_GATES, locationFor } from './data/world';
-import { billboards, compassPoints, exitDirection, type Billboard } from './data/billboards';
 import { projects } from './data/portfolio';
-import { drawAtlas, type BillboardMarker } from './ui/atlas';
+import { drawAtlas } from './ui/atlas';
 import { renderPortfolioPanel } from './ui/portfolioPanels';
 import { renderExperimentPanel } from './ui/experimentPanel';
 import { settingsPanel } from './ui/settings';
@@ -143,32 +142,14 @@ export async function start(audio: IslandAudio, loading: (n: number, s: string) 
     if (intro) body.append(el('p', 'panel-intro', intro));
   }
   function atlasPanel() {
-    heading(
-      'Navigation',
-      'Island map',
-      'Select a gold billboard to read its directions. Choose a district below to fast travel.',
-    );
+    heading('Navigation', 'Island map', 'Choose a district below to travel to its entrance.');
     const map = el('canvas', 'atlas-large');
-    map.setAttribute('aria-label', 'Map with roadside billboards, the rover and eight district entrances');
+    map.setAttribute('aria-label', 'Island map showing the rover and eight district entrances');
     const sheet = el('div', 'map-sheet');
     sheet.append(map);
     body.append(sheet);
-    const distance = (board: Billboard) => Math.hypot(tele.x - board.junction.x, tele.z - board.junction.z);
-    let selected = billboards.reduce((nearest, board) =>
-      distance(board) < distance(nearest) ? board : nearest,
-    );
-    let markers: BillboardMarker[] = [];
-    const draw = () => {
-      markers = drawAtlas(
-        map,
-        tele.x,
-        tele.z,
-        tele.yaw,
-        islandStore.getState().progress.discovered,
-        zoom,
-        selected,
-      );
-    };
+    const draw = () =>
+      drawAtlas(map, tele.x, tele.z, tele.yaw, islandStore.getState().progress.discovered, zoom);
     const observer = new ResizeObserver(draw);
     observer.observe(map);
     disposePanel = () => observer.disconnect();
@@ -186,49 +167,6 @@ export async function start(audio: IslandAudio, loading: (n: number, s: string) 
     actions.children[0].setAttribute('aria-label', 'Zoom out');
     actions.children[1].setAttribute('aria-label', 'Zoom in');
     sheet.append(actions);
-    const guide = el('section', 'billboard-guide'),
-      label = el('label', '', 'Roadside billboards');
-    const picker = el('select'),
-      exits = el('ul', 'billboard-exits');
-    picker.id = 'map-billboard';
-    label.htmlFor = picker.id;
-    for (const board of billboards) picker.add(new Option(board.name, board.name));
-    exits.setAttribute('aria-live', 'polite');
-    function readBoard(board: Billboard) {
-      selected = board;
-      picker.value = board.name;
-      exits.replaceChildren();
-      for (const route of board.exits) {
-        const place = locationFor(route.district),
-          direction = exitDirection(board, route);
-        const row = el('li'),
-          arrow = el('b', '', ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][direction]);
-        arrow.setAttribute('aria-hidden', 'true');
-        arrow.style.setProperty('--route-color', place.color);
-        row.append(arrow, el('span', '', place.name), el('small', '', compassPoints[direction]));
-        exits.append(row);
-      }
-      draw();
-    }
-    picker.onchange = () => readBoard(billboards[picker.selectedIndex]);
-    map.onclick = (event) => {
-      const rect = map.getBoundingClientRect(),
-        x = event.clientX - rect.left,
-        y = event.clientY - rect.top;
-      let closest: Billboard | undefined,
-        radius = 17;
-      for (const marker of markers) {
-        const delta = Math.hypot(x - marker.x, y - marker.y);
-        if (delta < radius) {
-          closest = marker.board;
-          radius = delta;
-        }
-      }
-      if (closest) readBoard(closest);
-    };
-    guide.append(label, picker, exits);
-    body.append(guide);
-    readBoard(selected);
     const list = el('div', 'map-places');
     for (const place of LOCATIONS) {
       const item = button(

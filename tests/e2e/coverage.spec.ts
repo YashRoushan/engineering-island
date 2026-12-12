@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { experience } from '../../src/data/portfolio';
 
 const sizes = [
   [1920, 1080],
@@ -71,18 +72,22 @@ test('all eight destination entrances support travel, interactions and discovery
   for (const name of destinations) {
     await page.locator('.hud-tools [data-panel=map]').click();
     if (name === 'Welcome Plaza') {
-      const picker = page.getByRole('combobox', { name: 'Roadside billboards' });
-      await expect(picker).toHaveValue('Welcome Junction');
-      await expect(picker.locator('option')).toHaveCount(7);
-      await picker.selectOption('Foundry Junction');
-      await expect(page.locator('.billboard-exits li').first()).toContainText('Beacon Circuit');
-      await expect(page.locator('.billboard-exits li').first()).toContainText('Northwest');
+      const map = page.getByRole('dialog');
+      await expect(map.getByRole('combobox')).toHaveCount(0);
+      await expect(map).not.toContainText(/billboard|junction/i);
+      await expect(map.getByRole('button', { name: /^Travel to / })).toHaveCount(destinations.length);
     }
     await page.getByRole('button', { name: 'Travel to ' + name }).click();
     await expect(page.locator('#district')).toHaveText(name);
     await expect(page.locator('.diagnostics')).toHaveAttribute('data-grounded', 'true');
     await page.locator('#interact').click();
-    await expect(page.getByRole('dialog')).toBeVisible();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    if (name === 'Career Avenue') {
+      await expect(dialog.getByRole('heading', { name: 'Professional experience' })).toBeVisible();
+      await expect(dialog.locator('.pf-timeline li > details')).toHaveCount(experience.length);
+      for (const job of experience) await expect(dialog).toContainText(job.role);
+    }
     await page.keyboard.press('Escape');
   }
   await menu(page);

@@ -1,15 +1,4 @@
-import {
-  COAST,
-  LAKE,
-  LOCATIONS,
-  ROADS,
-  SITES,
-  heightAt,
-  locationFor,
-  shoreRatio,
-  type Point,
-} from '../data/world';
-import { billboards, exitRoad, type Billboard } from '../data/billboards';
+import { COAST, LAKE, LOCATIONS, ROADS, SITES, heightAt, shoreRatio, type Point } from '../data/world';
 
 const paper = '#f0e8d2';
 const ink = '#223d43';
@@ -93,15 +82,6 @@ function paths() {
     contour: contours(),
     roofs,
     roads: ROADS.map((r) => ({ width: r.width, path: pathThrough(r.points), isCircuit: r.id === 'circuit' })),
-    exits: new Map(
-      billboards.map((board) => [
-        board,
-        board.exits.map((route) => ({
-          path: pathThrough(exitRoad(board, route)),
-          color: locationFor(route.district).color,
-        })),
-      ]),
-    ),
   };
 }
 let atlasPaths: ReturnType<typeof paths> | undefined;
@@ -115,8 +95,6 @@ const labelOffsets: Record<string, [number, number, CanvasTextAlign]> = {
   race: [-7, 15, 'right'],
   harbour: [8, 14, 'left'],
 };
-export type BillboardMarker = { x: number; y: number; board: Billboard };
-
 /** North is negative world Z. The rover uses yaw zero facing negative Z. */
 export function drawAtlas(
   canvas: HTMLCanvasElement,
@@ -125,10 +103,9 @@ export function drawAtlas(
   yaw: number,
   discovered: readonly string[],
   zoom = 1,
-  selected?: Billboard,
-): BillboardMarker[] {
+) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return [];
+  if (!ctx) return;
   const rect = canvas.getBoundingClientRect(),
     w = Math.max(1, Math.round(rect.width || canvas.width || 300)),
     h = Math.max(1, Math.round(rect.height || canvas.height || 150));
@@ -139,9 +116,9 @@ export function drawAtlas(
   const magnification = Math.max(0.65, Math.min(4, zoom)) * (mini && zoom === 1 ? 1.88 : 1);
   const scale = Math.min(w / (mini ? 244 : 275), h / (mini ? 185 : 224)) * magnification;
   const focus = magnification > 1.03 ? Math.min(1, (magnification - 1) / 0.68) : 0;
-  // The minimap follows the rover. Zooming into the full map keeps the selected junction in view.
-  const tx = w / 2 - (selected?.junction.x ?? x) * focus * scale,
-    ty = h / 2 - (selected?.junction.z ?? z) * focus * scale;
+  // Follow the rover on the minimap and when zoomed in on the full map.
+  const tx = w / 2 - x * focus * scale,
+    ty = h / 2 - z * focus * scale;
   const dx = (worldX: number) => tx + worldX * scale,
     dy = (worldZ: number) => ty + worldZ * scale;
   const map = (atlasPaths ??= paths());
@@ -213,42 +190,7 @@ export function drawAtlas(
   ctx.strokeStyle = '#5c746e';
   ctx.lineWidth = 0.58;
   ctx.stroke(map.roofs);
-  if (!mini && selected) {
-    for (const leg of map.exits.get(selected) ?? []) {
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 3.6 / scale;
-      ctx.stroke(leg.path);
-      ctx.strokeStyle = leg.color;
-      ctx.lineWidth = 2 / scale;
-      ctx.stroke(leg.path);
-    }
-  }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const markers: BillboardMarker[] = [];
-  for (const board of billboards) {
-    const x = dx(board.position.x),
-      y = dy(board.position.z);
-    if (x < 0 || y < 0 || x > w || y > h) continue;
-    if (!mini) markers.push({ x, y, board });
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(mini ? 0.64 : 1, mini ? 0.64 : 1);
-    if (board === selected) {
-      ctx.beginPath();
-      ctx.arc(0, 0, 9, 0, 2 * Math.PI);
-      ctx.fillStyle = '#fff7dd';
-      ctx.fill();
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = ink;
-      ctx.stroke();
-    }
-    ctx.fillStyle = ink;
-    ctx.fillRect(-1, 1, 2, 5.5);
-    ctx.fillRect(-5.5, -5, 11, 7.5);
-    ctx.fillStyle = '#f4c66d';
-    ctx.fillRect(-4, -3.5, 8, 4.5);
-    ctx.restore();
-  }
   const r = mini ? 3.0 : 4.7;
   for (const l of LOCATIONS) {
     const px = dx(l.spawn.x),
@@ -325,5 +267,4 @@ export function drawAtlas(
     ctx.lineTo(w - pad - 3, 34);
     ctx.stroke();
   }
-  return markers;
 }
