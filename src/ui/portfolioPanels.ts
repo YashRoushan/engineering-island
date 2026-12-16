@@ -134,8 +134,8 @@ function careerPanel(root: HTMLElement) {
     const details = element('details');
     const summary = element('summary');
     const meta = element('span', 'pf-role-meta', entry.dates);
-    const role = element('strong', '', entry.role);
-    summary.append(meta, role, element('span', '', entry.organisation));
+    const employer = element('strong', '', entry.organisation);
+    summary.append(employer, element('span', 'pf-role', entry.role), meta);
     details.append(summary, element('p', '', entry.summary), list(entry.highlights), list(entry.skills, 'pf-tags'));
     details.addEventListener('toggle', () => { if (details.open) award('history'); });
     item.append(details);

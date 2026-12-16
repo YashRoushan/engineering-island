@@ -51,7 +51,10 @@ test('landing, real cover and JavaScript-free recruiter portfolio', async ({ pag
     await text.getByRole('link', { name: /Browse portfolio/, exact: true }).click();
     await expect(text.locator('#projects')).toBeVisible();
     await expect(text.locator('#stock')).toContainText('Stock Portfolio');
-    await expect(text.locator('section[aria-labelledby=experience]')).toContainText('Irving Oil');
+    const jobs = text.locator('section[aria-labelledby=experience]');
+    await expect(jobs).toContainText('Irving Oil');
+    await expect(jobs.locator('.career > li').filter({ hasText: 'IMP Solutions' })).toContainText('Tier 1 IT Analyst');
+    await expect(jobs.locator('.career > li').filter({ hasText: 'Outlier AI' })).toContainText('scoring rubrics');
     await expect(text.locator('section[aria-labelledby=contact] a[href^="mailto:"]')).toHaveCount(1);
     const projectImage = text.locator('#stock img').first();
     await projectImage.scrollIntoViewIfNeeded();
@@ -213,6 +216,12 @@ test('mobile layout, touch acceleration and accessible map', async ({ browser, b
     await modal(page).getByRole('button', { name: 'Zoom out' }).tap();
     await modal(page).getByRole('button', { name: 'Travel to Career Avenue' }).tap();
     await expect(page.locator('#district')).toHaveText('Career Avenue');
+    await page.locator('#interact').tap();
+    const career = modal(page);
+    await career.locator('summary').filter({ hasText: 'IMP Solutions' }).tap();
+    await expect(career.getByText(/Triage support requests/)).toBeVisible();
+    expect(await career.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await shot(page, '10-mobile-career');
   } finally {
     await ctx.close();
   }

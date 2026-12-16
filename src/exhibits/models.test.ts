@@ -72,6 +72,15 @@ describe('Harbour Telemetry', () => {
   });
 });
 describe('Island Field Guide', () => {
+  it('answers employer questions before matching generic AI and network topics', () => {
+    expect(guideAnswer('What is the network role at IMP Solutions?').text).toContain('Tier 1 IT Analyst');
+    const outlier = guideAnswer('Tell me about the Outlier AI work.');
+    expect(outlier.matched).toBe(true);
+    expect(outlier.text).toContain('Java');
+    expect(outlier.text).toContain('Freelance');
+    expect(outlier.text).toContain('Career Avenue');
+  });
+
   it('matches island topics and handles unknown requests', () => {
     expect(guideAnswer('How does the network exercise work?').text).toContain('disconnected');
     expect(guideAnswer('Where are the PROJECTS?').text).toContain('Software Engineering District');

@@ -83,10 +83,27 @@ test('all eight destination entrances support travel, interactions and discovery
     await page.locator('#interact').click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toBeVisible();
+    if (name === 'Network Operations Centre' || name === 'AI Research Laboratory') {
+      const note = dialog.locator('.ex-career');
+      const network = name === 'Network Operations Centre';
+      await expect(note.locator('strong')).toContainText(network ? 'IMP Solutions' : 'Outlier AI');
+      await note.getByText('Responsibilities', { exact: true }).click();
+      await expect(note.locator('ul').first()).toBeVisible();
+      await expect(note.locator('ul').first()).toContainText(network ? 'Triage support requests' : 'scoring rubrics');
+      if (network) await expect(note).toContainText('Irving Oil');
+    }
     if (name === 'Career Avenue') {
       await expect(dialog.getByRole('heading', { name: 'Professional experience' })).toBeVisible();
       await expect(dialog.locator('.pf-timeline li > details')).toHaveCount(experience.length);
       for (const job of experience) await expect(dialog).toContainText(job.role);
+      for (const job of experience.filter((entry) => entry.dates.endsWith('present'))) {
+        const card = dialog.locator('.pf-timeline details').filter({ hasText: job.organisation });
+        await expect(card).toHaveCount(1);
+        await expect(card.locator('summary')).toContainText(job.dates);
+        await card.locator('summary').click();
+        for (const duty of job.highlights) await expect(card.getByText(duty, { exact: true })).toBeVisible();
+        await card.locator('summary').click();
+      }
     }
     await page.keyboard.press('Escape');
   }

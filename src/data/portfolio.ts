@@ -26,6 +26,7 @@ export interface Experience {
   organisation: string;
   role: string;
   dates: string;
+  district?: 'network' | 'ai';
   summary: string;
   highlights: string[];
   skills: string[];
@@ -113,21 +114,35 @@ export const projects: Project[] = [
 
 export const experience: Experience[] = [
   {
-    organisation: 'Outlier AI', role: 'AI Trainer & Coding Evaluator', dates: 'Sep 2026 – present',
-    summary: 'I evaluate model-generated Java answers against programming tasks and scoring rubrics.',
-    highlights: ['Review correctness, reasoning, algorithmic efficiency and edge cases.', 'Compare candidate answers and explain unsupported claims or instruction-following errors.'],
-    skills: ['Java', 'Model evaluation', 'Prompt engineering'],
+    organisation: 'IMP Solutions', role: 'Tier 1 IT Analyst', dates: 'Dec 2026 – present', district: 'network',
+    summary: 'I work on the Network Operations Centre (NOC) team in Halifax, providing first-line IT support to Managed Services clients.',
+    highlights: [
+      'Triage support requests and help users troubleshoot hardware, software and connectivity problems remotely.',
+      'Record symptoms, troubleshooting steps and results in each ticket. Escalate unresolved issues with those notes.',
+    ],
+    skills: ['IT support', 'Incident triage', 'Remote troubleshooting', 'Ticket documentation'],
+  },
+  {
+    organisation: 'Outlier AI', role: 'AI Trainer & Coding Evaluator (Freelance)', dates: 'Sep 2026 – present', district: 'ai',
+    summary: 'I compare AI-generated solutions to Java and computer science problems and explain which answer is stronger and why.',
+    highlights: [
+      'Design coding tasks, test cases and scoring rubrics for data structures, algorithms, object-oriented programming and debugging.',
+      'Check that each solution follows the prompt, handles edge cases and runs correctly, efficiently and securely.',
+      'Rank responses side by side and write structured feedback on flawed reasoning, invented facts and insecure code.',
+      'Use Model Context Protocol (MCP) tools to test how coding agents handle prompts and failure cases.',
+    ],
+    skills: ['Java', 'Model evaluation', 'Code review', 'Debugging', 'MCP'],
   },
   {
     organisation: 'Irving Oil', role: 'Systems Analyst Co-op (Solutions Analyst)', dates: 'Jan – Apr 2026',
     summary: 'I mapped Azure migration dependencies and translated feedback from operational teams into workflow changes.',
-    highlights: ['Traced links between applications, network services and integrations.', 'Analysed Paperless Pilot feedback and application dependencies for an Adobe-to-Tungsten migration.'],
+    highlights: ['Investigated 29 systems and traced links between applications, network services and integrations.', 'Analysed Paperless Pilot feedback and application dependencies for an Adobe-to-Tungsten migration.'],
     skills: ['Azure', 'Systems analysis', 'Requirements gathering'],
   },
   {
-    organisation: 'Irving Oil', role: 'Network Analyst Co-op', dates: 'Sep 2025 – Jan 2026',
+    organisation: 'Irving Oil', role: 'Network Analyst Co-op', dates: 'Sep 2025 – Jan 2026', district: 'network',
     summary: 'I worked on monitoring and inventory so infrastructure teams could investigate incidents with better records.',
-    highlights: ['Built three SolarWinds dashboards and audited 319 Cisco ISE nodes.', 'Investigated 29 systems, updated 37 network maps and mapped Azure cloud networks.'],
+    highlights: ['Built three SolarWinds dashboards and audited 319 Cisco ISE nodes.', 'Updated 37 network maps and mapped Azure cloud networks.'],
     skills: ['SolarWinds', 'SWQL', 'Cisco ISE', 'ServiceNow', 'Azure'],
   },
   {

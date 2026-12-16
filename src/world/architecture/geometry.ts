@@ -105,7 +105,7 @@ export class Materials {
     c.font = 'bold 57px "Trebuchet MS", Arial, sans-serif';
     const heading = title.toUpperCase();
     c.fillText(
-      compact ? heading.split('').join(' ') : heading,
+      compact && heading.length <= 10 ? heading.split('').join(' ') : heading,
       x + w / 2,
       y + (sub ? (compact ? 37 : 43) : 58),
       w - 40,

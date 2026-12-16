@@ -1,3 +1,5 @@
+import { experience } from '../data/portfolio';
+
 const topics = [
   {
     words: 'project projects software stock tracker task chess exhibitions repo github',
@@ -12,7 +14,7 @@ const topics = [
     text: 'In Harbour Telemetry, introduce a fault and inspect the devices. A disconnected device has a local failure. An isolated device has lost its upstream route. Select the disconnected device and restore its link.',
   },
   {
-    words: 'career experience history education school degree university skills',
+    words: 'career experience work jobs duties history education school degree university skills',
     text: 'Career Avenue presents professional milestones. The Education Centre covers studies and coursework. Browse Portfolio also contains the experience and education sections.',
   },
   {
@@ -43,6 +45,15 @@ export function guideAnswer(question: string) {
       .normalize('NFKD')
       .match(/[a-z]+/g) ?? [],
   );
+  const roles = experience.filter(
+    (entry) =>
+      (words.has('imp') && entry.organisation === 'IMP Solutions') ||
+      (words.has('outlier') && entry.organisation === 'Outlier AI'),
+  );
+  if (roles.length) {
+    const replies = roles.map((role) => `${role.organisation} · ${role.role} (${role.dates}). “${role.summary}”`);
+    return { text: replies.join(' ') + ' Open Career Avenue for the full list of duties.', matched: true };
+  }
   let best = 0,
     reply =
       'I could not match that to an island topic. Try “Where are the projects?”, “How do I drive?” or “How does the network exercise work?”';

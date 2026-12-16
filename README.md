@@ -19,7 +19,9 @@ An Atlantic-inspired driving portfolio for Yash Roushan, a software engineer in 
 | Beacon Circuit | Timed laps, ordered checkpoints, local records and the personal-best ghost |
 | Contact Harbour | Lighthouse, public résumé and contact links |
 
-Career Avenue has five work experience plaques, one for each employer. Open the career timeline to explore all six roles. The island map shows the rover and all eight districts. Choose a district below the map to travel to it. Fifteen achievements and five survey markers track exploration. Settings, discoveries and racing records stay in the current browser. The game synthesises its engine, tyres, horn, music and coastal ambience with the Web Audio API.
+Career Avenue has six employer plaques and seven roles. The Network Operations Centre also shows the IMP Solutions and Irving Oil roles. The AI Research Laboratory covers freelance work at Outlier AI. Open the timeline to read the responsibilities for each job.
+
+The island map shows the rover and all eight districts. Choose a district below the map to travel to it. Fifteen achievements and five survey markers track exploration. Settings, discoveries and racing records stay in the current browser. The game synthesises its engine, tyres, horn, music and coastal ambience with the Web Audio API.
 
 ## Driving in changing weather
 

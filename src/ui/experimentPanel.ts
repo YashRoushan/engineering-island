@@ -5,17 +5,25 @@ import { action, element } from '../exhibits/elements';
 
 type OpenPanel = (id: string) => void;
 
-function careerNote(network: boolean) {
-  const role = experience.find((entry) =>
-    network
-      ? entry.organisation === 'Irving Oil' && entry.role === 'Network Analyst Co-op'
-      : entry.organisation === 'Outlier AI',
-  );
-  if (!role) return;
+function careerNote(district: 'network' | 'ai') {
+  const roles = experience.filter((entry) => entry.district === district);
+  if (!roles.length) return;
   const note = element('aside', 'ex-career');
-  const title = element('strong', '', role.role + ' · ' + role.organisation);
-  const facts = element('p', '', role.summary);
-  note.append(title, facts);
+  for (const [index, role] of roles.entries()) {
+    const title = role.organisation + ' · ' + role.role;
+    const facts = element('p', '', role.summary);
+    const details = element('details');
+    if (index === 0) {
+      note.append(element('strong', '', title), facts);
+      details.append(element('summary', '', 'Responsibilities'));
+    } else {
+      details.append(element('summary', '', title), facts);
+    }
+    const duties = element('ul');
+    for (const duty of role.highlights) duties.append(element('li', '', duty));
+    details.append(duties);
+    note.append(details);
+  }
   return note;
 }
 
@@ -28,7 +36,7 @@ export function renderExperimentPanel(host: HTMLElement, id: string, open: OpenP
     shell.classList.add('ei-exhibit', 'ex-directory');
     shell.append(element('h3', 'ex-heading', id === 'ai' ? 'AI Research Laboratory' : 'Experiment gallery'));
     if (id === 'ai') {
-      const note = careerNote(false);
+      const note = careerNote('ai');
       if (note) shell.append(note);
     }
     shell.append(
@@ -51,7 +59,7 @@ export function renderExperimentPanel(host: HTMLElement, id: string, open: OpenP
   nav.append(action('All experiments', () => open('experiments')));
   shell.append(nav);
   if (selected.id === 'network') {
-    const note = careerNote(true);
+    const note = careerNote('network');
     if (note) shell.append(note);
   }
   const station = element('div', 'ex-mounted');

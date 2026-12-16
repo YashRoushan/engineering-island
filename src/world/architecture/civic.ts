@@ -217,7 +217,8 @@ export function network(m: Model, b: Block, hinge: Hinge) {
   planter(m, 4.29, 2.58);
 }
 export function career(m: Model, b: Block) {
-  base(m);
+  const frontage = 12.9;
+  base(m, frontage);
   shell(m, -0.7, -1.84, 7.64, 3.72, 3.17, '#be7960');
   boards(m, -0.7, -1.84, 7.64, 3.72, 3.17, '#9e604e');
   b(-0.7, 1.75, -1.84, 7.65, 3.43, 3.73);
@@ -235,15 +236,20 @@ export function career(m: Model, b: Block) {
     ['Dalhousie', 'IT helpdesk'],
     ['Empovation', 'Backend dev'],
     ['Irving Oil', 'Networks & systems'],
-    ['Outlier AI', 'AI evaluation'],
+    ['Outlier AI', 'Code evaluation'],
+    ['IMP Solutions', 'Tier 1 IT Analyst'],
   ];
+  // Two groups leave a path to the entrance between the plaques.
+  const path = 0.8;
+  const spacing = (frontage - path) / employers.length;
   for (const [i, [employer, work]] of employers.entries()) {
-    const x = -4.47 + 2.21 * i,
+    const offset = i - (employers.length - 1) / 2;
+    const x = offset * spacing + Math.sign(offset) * path / 2,
       h = 1.5 + (i % 2) * 0.2,
-      z = 2.84 + (i % 2) * 0.34;
+      z = 3;
     m.box(x, 0.35, z, 1.66, 0.28, 0.63, stone);
     m.box(x, 0.77, z, 0.78, 1.1, 0.27, i % 2 ? wood : mint);
-    sign(m, employer, x, h, z + 0.21, 1.89, 0.82, i % 2 ? 'copper' : 'green', work);
+    sign(m, employer, x, h, z + 0.21, 1.71, 0.82, i % 2 ? 'copper' : 'green', work);
     m.ellipsoid(x, h + 0.54, z + 0.21, [0.11, 0.13, 0.11], brass);
     b(x, 0.96, z, 1.76, 1.88, 0.63);
   }
