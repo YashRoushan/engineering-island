@@ -225,6 +225,10 @@ test('mobile layout, touch acceleration and accessible map', async ({ browser, b
     const career = modal(page);
     await expect(career).toBeVisible({ timeout: 35000 });
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    // Measure the final position after the dialog's entrance animation.
+    await career.evaluate(async (panel) => {
+      await Promise.all(panel.getAnimations().map((animation) => animation.finished));
+    });
     const bounds = (await career.boundingBox())!;
     expect(bounds.y).toBeCloseTo(422, 0);
     expect(bounds.height).toBeCloseTo(422, 0);
