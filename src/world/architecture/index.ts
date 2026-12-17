@@ -91,6 +91,7 @@ export function createArchitecture(scene: Scene, sky: SkyUniforms) {
         hy: (h * sy) / 2,
         hz: (d * sz) / 2,
         yaw: site.yaw + yaw,
+        siteId: site.id,
       });
     const m = new Model(materials);
     draw(m, block, makeHinge(g));

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { experience } from '../../src/data/portfolio';
+import { experience, projects } from '../../src/data/portfolio';
 
 const sizes = [
   [1920, 1080],
@@ -174,4 +174,44 @@ test('gamepad controls, a repaired exhibit and settings persist', async ({ page 
   await menu(page);
   await dialog.getByRole('button', { name: /Field log/ }).click();
   await expect(dialog.locator('.earned')).toContainText(['Network Engineer']);
+});
+
+test('building contact opens one half-screen demo and handles an unavailable host', async ({ page }) => {
+  const url = projects.find((item) => item.id === 'stock')!.live!;
+  // Isolate frame interaction from external uptime. Deployment checks the actual hosts.
+  await page.route('**/demo-status.json', (route) => route.fulfill({ json: [] }));
+  await page.route(url, (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<button onclick="this.textContent=123">Test holding</button>' }),
+  );
+  await enter(page);
+  const panel = page.getByRole('dialog');
+  async function drive() {
+    await page.keyboard.press('m');
+    await page.getByRole('button', { name: 'Travel to Software District' }).click();
+    await expect(panel).toBeHidden();
+    await page.keyboard.down('w');
+    await expect(panel).toBeVisible({ timeout: 35000 });
+    await page.keyboard.up('w');
+  }
+  await drive();
+  const frame = panel.frameLocator('iframe');
+  await frame.getByText('Test holding').click();
+  await expect(frame.getByText('123')).toBeVisible();
+  const bounds = (await panel.boundingBox())!;
+  expect(bounds.x).toBeCloseTo(640, 0);
+  expect(bounds.width).toBeCloseTo(640, 0);
+  await panel.getByRole('button', { name: 'Details', exact: true }).click();
+  await expect(panel.getByRole('heading', { name: 'Stock Portfolio Tracker' })).toBeVisible();
+  await panel.getByRole('button', { name: 'Live demo' }).click();
+  await expect(frame.getByText('123')).toBeVisible();
+  await panel.getByRole('button', { name: 'Close panel' }).click();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await page.keyboard.down('s');
+  await page.waitForTimeout(850);
+  await page.keyboard.up('s');
+  await expect(panel).toBeHidden();
+  await page.route(url, (route) => route.abort());
+  await drive();
+  await expect(panel.getByRole('heading', { name: 'Stock Portfolio Tracker' })).toBeVisible();
+  await expect(panel.locator('iframe')).toHaveCount(0);
 });

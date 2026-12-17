@@ -2,7 +2,7 @@
 
 ## Production build
 
-The static production build, TypeScript checks, ESLint, 25 Vitest cases and eight Playwright scenarios passed. The browser scenarios ran against the built site at `/engineering-island/`. The conventional portfolio was also opened in a fresh context with JavaScript disabled.
+The static production build, TypeScript checks, ESLint, 25 Vitest cases and nine Playwright scenarios passed. The browser scenarios ran against the built site at `/engineering-island/`. The conventional portfolio was also opened in a fresh context with JavaScript disabled.
 
 | Area | Verified behaviour |
 | --- | --- |
@@ -10,6 +10,7 @@ The static production build, TypeScript checks, ESLint, 25 Vitest cases and eigh
 | Road surfaces | A flat-ground braking test from 54 km/h to below 1.62 km/h measured 10.7 m on dry asphalt, 14.3 m on wet asphalt, 13.0 m on dry grass and 15.8 m on wet grass. Tests check the relative distances, the inside wheel’s tighter steering angle and the rear wiper’s response to rain and reduced motion. |
 | Lighting and weather | The driving scenario monitors shader errors and invalid graphics calls. Visual checks covered daylight, morning, sunset, night, cloud, fog and rain, including puddle reflections at Welcome Plaza and Contact Harbour. |
 | Wayfinding | The map opens directly to eight travel buttons. Desktop and touch checks cover the map, zoom controls and arrival at Career Avenue. Only the work experience plaques remain as freestanding signs. |
+| Building contact | Keyboard and touch tests drive into buildings. Checks cover half-screen sizing, an interactive test frame, notes, closing without retriggering and an unavailable demo. Publication checks the real demo hosts separately. |
 | Experience | The timeline lists seven roles across six employers. Desktop checks open both current roles and their district panels. The touch test expands IMP Solutions and checks horizontal fit. The text portfolio includes both current roles without JavaScript. |
 | Sound | A fresh visit starts the audio context on entry. Muting persists after a reload, and restoring defaults re-enables audio. |
 | Navigation | All eight fast-travel spawns landed on navigable ground. Each destination opened an exhibit, and all eight discoveries appeared in the field log. Project galleries, previous/next navigation, map controls and modal dismissal worked. |

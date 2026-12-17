@@ -23,6 +23,8 @@ Career Avenue has six employer plaques and seven roles. The Network Operations C
 
 The island map shows the rover and all eight districts. Choose a district below the map to travel to it. Fifteen achievements and five survey markers track exploration. Settings, discoveries and racing records stay in the current browser. The game synthesises its engine, tyres, horn, music and coastal ambience with the Web Audio API.
 
+Drive into a building to open its exhibit beside the rover, or below it on a phone. The stock tracker, task planner and help desk chatbot open their live demos when available. **Details** shows the project notes. Use **×** to resume driving. You can still press **E** or tap **Explore** nearby. During timed laps the rover can hit a building without opening a panel.
+
 ## Driving in changing weather
 
 In **Menu → Settings**, set **Weather** to **Rain** or **Fog** to switch on the automatic headlights. Try **Morning** for long shadows or **Night** to follow the streetlights into Contact Harbour. The rear wiper sweeps in rain unless reduced motion is enabled. Puddles reflect the rover and nearby scenery on Medium and High. Low uses the sky colour to keep the road sheen without a second scene render.

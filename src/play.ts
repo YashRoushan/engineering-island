@@ -9,6 +9,7 @@ import { projects } from './data/portfolio';
 import { drawAtlas } from './ui/atlas';
 import { renderPortfolioPanel } from './ui/portfolioPanels';
 import { renderExperimentPanel } from './ui/experimentPanel';
+import { mountDemo } from './ui/buildingDemo';
 import { settingsPanel } from './ui/settings';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
@@ -133,6 +134,7 @@ export async function start(audio: IslandAudio, loading: (n: number, s: string) 
     disposePanel = undefined;
     active = '';
     dialog.close();
+    dialog.classList.remove('building');
     game?.setPaused(false);
     canvas.focus({ preventScroll: true });
     update(tele);
@@ -321,8 +323,9 @@ export async function start(audio: IslandAudio, loading: (n: number, s: string) 
       );
     body.append(row);
   }
-  function open(id: string) {
+  function open(id: string, building = false) {
     if (!game) return;
+    dialog.classList.toggle('building', building);
     if (!dialog.open) {
       game.setPaused(true);
       dialog.showModal();
@@ -358,6 +361,10 @@ export async function start(audio: IslandAudio, loading: (n: number, s: string) 
         button('Resume driving', close),
       );
       body.append(row);
+    }
+    const project = building && projects.find((item) => item.id === id);
+    if (project && project.live) {
+      disposePanel = mountDemo(body, project.title, project.live);
     }
     const h = body.querySelector<HTMLElement>('h2,h3');
     if (h) {
@@ -421,6 +428,7 @@ export async function start(audio: IslandAudio, loading: (n: number, s: string) 
   const hooks = {
     action,
     change: update,
+    building: (id: string) => open(id, true),
     notice: speak,
     finish: () => {
       update(game!.getTelemetry());

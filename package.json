@@ -11,6 +11,7 @@
     "test": "vitest run",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview --host 0.0.0.0",
+    "pretest:e2e": "node scripts/check-demos.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

@@ -93,18 +93,37 @@ export async function createGame(
   const buildings = createArchitecture(scene, env.sky);
   const solids = [...land.solids, ...buildings.solids];
   land.ground.shade(solids);
+  const sites = new Map<number, string>();
   for (const s of solids) {
     const angle = (s.yaw || 0) / 2;
-    world.createCollider(
+    const collider = world.createCollider(
       RAPIER.ColliderDesc.cuboid(s.hx, s.hy, s.hz)
         .setTranslation(s.x, s.y, s.z)
         .setRotation({ x: 0, y: Math.sin(angle), z: 0, w: Math.cos(angle) }),
     );
+    if (s.siteId) sites.set(collider.handle, s.siteId);
   }
   const follow = new FollowCamera(camera, solids);
   loading(0.72, 'Preparing the survey rover');
   const rover = await Rover.create(world, scene);
   rover.setSky(env.sky);
+  // Ignore repeat impacts until the rover has moved clear of the last visit.
+  let lastVisit: { id: string; x: number; z: number } | undefined;
+  function buildingContact(x: number, z: number) {
+    if (lastVisit && Math.hypot(x - lastVisit.x, z - lastVisit.z) > 4) lastVisit = undefined;
+    let hit: string | undefined;
+    for (let i = 0; i < rover.body.numColliders() && !hit; i++) {
+      const part = rover.body.collider(i);
+      world.contactPairsWith(part, (other) => {
+        const id = sites.get(other.handle);
+        if (!id || id === lastVisit?.id) return;
+        world.contactPair(part, other, (contacts) => {
+          if (contacts.numSolverContacts()) hit = id;
+        });
+      });
+    }
+    return hit;
+  }
   const markerShape = new THREE.OctahedronGeometry(0.58);
   const markerPaint = new THREE.MeshStandardMaterial({
     color: 0xffb652,
@@ -180,6 +199,7 @@ export async function createGame(
     const roadView = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(26)) / camera.aspect);
     camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(roadView), 51, 94);
     camera.updateProjectionMatrix();
+    if (paused && !dead) renderer.render(scene, camera);
   };
   const apply = (s: Settings) => {
     if (s.quality !== settings.quality || s.resolution !== settings.resolution) adaptiveScale = 1;
@@ -232,6 +252,7 @@ export async function createGame(
     return env.night > 0.45 || settings.weather === 'rain' || settings.weather === 'fog';
   }
   function warp(target: Spawn) {
+    lastVisit = undefined;
     flush();
     input.clear();
     rover.reset({ ...target, y: heightAt(target.x, target.z) + 0.1 });
@@ -356,6 +377,7 @@ export async function createGame(
     clock += dt;
     accum += dt;
     fpsAvg += (Math.min(190, 1 / wall) - fpsAvg) * Math.min(1, wall * 0.8);
+    let hit: string | undefined;
     while (accum >= STEP) {
       const was = race.state,
         prev = rover.body.translation();
@@ -376,6 +398,14 @@ export async function createGame(
         yaw: rover.yaw,
         t: race.elapsed,
       });
+      if (was === 'idle' || was === 'finished') {
+        hit = buildingContact(pos.x, pos.z);
+        if (hit) {
+          lastVisit = { id: hit, x: pos.x, z: pos.z };
+          accum = STEP;
+          break;
+        }
+      }
       if (was === 'racing' && race.state === 'finished') {
         finish();
         break;
@@ -430,6 +460,14 @@ export async function createGame(
       !settings.reduced,
       fly.amount,
     );
+    if (hit) {
+      // A normal chase camera can be pushed inside the rover by the facade.
+      const site = SITES.find((entry) => entry.id === hit)!;
+      const angle = Math.atan2(p.x - site.x, p.z - site.z) + 0.38;
+      camera.position.set(p.x + Math.sin(angle) * 10, p.y + 6, p.z + Math.cos(angle) * 10);
+      camera.lookAt((site.x + p.x) / 2, p.y + 1.6, (site.z + p.z) / 2);
+      follow.reset();
+    }
     shadowAge += dt;
     if (shadowAge > 0.15 && (lastShadow.distanceToSquared(p) > 0.16 || settings.time === 'cycle')) {
       renderer.shadowMap.needsUpdate = true;
@@ -471,13 +509,14 @@ export async function createGame(
       paused: false,
     });
     uiAge += dt;
-    if (uiAge > 0.12) {
+    if (hit || uiAge > 0.12) {
       uiAge = 0;
       const road = nearestRoad(p.x, p.z);
       if (road.distance < 2.2 && rover.grounded) safe = { x: road.x, z: road.z, yaw: rover.yaw };
       if (metres >= 10) flush();
       updateData();
     }
+    if (hit) events.building(hit);
   }
   canvas.addEventListener(
     'webglcontextlost',

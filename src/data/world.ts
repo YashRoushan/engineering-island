@@ -4,7 +4,7 @@ export type DistrictId = 'plaza'|'software'|'ai'|'network'|'career'|'education'|
 export type Location = { id: DistrictId; name: string; short: string; color: string; spawn: Spawn; radius: number; description: string };
 export type Site = Point & { id: string; district: DistrictId; w: number; d: number; yaw: number };
 export type Road = { id: string; points: Point[]; width: number; closed: boolean };
-export type Solid = {x:number;z:number;y:number;hx:number;hy:number;hz:number;yaw?:number};
+export type Solid = {x:number;z:number;y:number;hx:number;hy:number;hz:number;yaw?:number;siteId?:string};
 const p = (x:number,z:number): Point => ({x,z});
 const sp = (x:number,z:number,yaw=0): Spawn => ({x,z,yaw});
 export const LOCATIONS: Location[] = [

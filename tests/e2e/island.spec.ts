@@ -216,8 +216,18 @@ test('mobile layout, touch acceleration and accessible map', async ({ browser, b
     await modal(page).getByRole('button', { name: 'Zoom out' }).tap();
     await modal(page).getByRole('button', { name: 'Travel to Career Avenue' }).tap();
     await expect(page.locator('#district')).toHaveText('Career Avenue');
-    await page.locator('#interact').tap();
+    // Keep the accelerator down until the rover contacts a Career Avenue plaque.
+    const pedal = (await gas.boundingBox())!;
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [{ x: pedal.x + pedal.width / 2, y: pedal.y + pedal.height / 2 }],
+    });
     const career = modal(page);
+    await expect(career).toBeVisible({ timeout: 35000 });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    const bounds = (await career.boundingBox())!;
+    expect(bounds.y).toBeCloseTo(422, 0);
+    expect(bounds.height).toBeCloseTo(422, 0);
     await career.locator('summary').filter({ hasText: 'IMP Solutions' }).tap();
     await expect(career.getByText(/Triage support requests/)).toBeVisible();
     expect(await career.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);

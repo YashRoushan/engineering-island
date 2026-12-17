@@ -1295,3 +1295,46 @@ dialog::backdrop {
     display: none;
   }
 }
+
+/* Keep the stationary rover centred in the uncovered half of the viewport. */
+body:has(#panel.building[open]) #world { width: 50%; }
+body:has(#panel.building[open]) .game > :not(#world) { visibility: hidden; }
+#panel.building {
+  margin: 0 0 0 auto;
+  width: 50vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  overscroll-behavior: contain;
+  --bar-height: calc(56px + env(safe-area-inset-top));
+}
+#panel.building::backdrop { background: #102c3022; backdrop-filter: none; }
+.building .panel-bar { height: var(--bar-height); padding-top: calc(10px + env(safe-area-inset-top)); }
+.building #panel-body { padding: clamp(16px, 2vw, 30px); overflow-wrap: anywhere; }
+.building #panel-body:has(.building-demo) { padding: 0; }
+.building-demo { display: flex; flex-direction: column; }
+.building-demo:has(+ .building-notes[hidden]) { height: calc(100dvh - var(--bar-height)); }
+.building-notes { padding: 16px; }
+.building-demo iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: white; }
+.building-demo p { margin: auto; }
+.demo-controls { display: flex; gap: 10px; align-items: center; padding: 6px 12px; border-bottom: 1px solid #c2ccbc; }
+.demo-controls strong { flex: 1; min-width: 0; font: 600 21px var(--display); }
+.demo-controls :is(button,a) { color: #184e48; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.demo-controls button { border: 1px solid #8aa096; border-radius: 5px; background: #fffaf0; padding: 9px; }
+@media (orientation: portrait), (max-width: 760px) {
+  body:has(#panel.building[open]) #world { width: 100%; height: 50%; }
+  #panel.building {
+    margin: auto 0 0;
+    width: 100vw;
+    height: 50dvh;
+    --bar-height: 50px;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .building .panel-bar { padding-block: 6px; }
+  .building-demo:has(+ .building-notes[hidden]) {
+    height: calc(50dvh - var(--bar-height) - env(safe-area-inset-bottom));
+  }
+  .demo-controls strong { font-size: 17px; }
+}
